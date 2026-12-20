@@ -1,6 +1,6 @@
 /* Service worker do Pré-cadastro Territorial: guarda o app e as bibliotecas no aparelho
    para que funcione sem internet. Ao publicar uma versão nova, mude VERSAO. */
-const VERSAO = 'precadastro-v2';
+const VERSAO = 'precadastro-v3';
 const NUCLEO = ['./', './index.html', './manifest.json', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-512-maskable.png', './icons/apple-touch-icon.png'];
 const EXTERNOS = [
   'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js',

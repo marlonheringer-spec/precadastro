@@ -41,9 +41,6 @@ button,input,select,textarea{font:inherit;color:inherit}
 .brand h1{font-size:1.55rem;color:var(--accent)}
 .brand p{margin:4px 0 0;color:var(--muted);font-size:.92rem;max-width:56ch}
 .compass{width:34px;height:34px;flex:none}
-.mode{display:flex;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:999px;padding:4px;gap:2px}
-.mode button{border:0;background:none;color:var(--muted);padding:8px 15px;border-radius:999px;cursor:pointer;font-weight:600;font-size:.82rem;min-height:36px}
-.mode button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);box-shadow:0 0 14px color-mix(in srgb,var(--accent) 45%,transparent)}
 .about{background:rgba(255,255,255,.03);border:1px solid var(--line);color:var(--muted);font-size:.78rem;padding:7px 14px;border-radius:999px;cursor:pointer;margin-top:10px}
 .about:hover{border-color:var(--accent);color:var(--accent)}
 .pill{font-size:.76rem;font-weight:600;padding:6px 12px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
@@ -56,7 +53,6 @@ button,input,select,textarea{font:inherit;color:inherit}
 .tabs button .n{width:20px;height:20px;border-radius:50%;display:inline-grid;place-items:center;background:var(--surface-2);font-size:.7rem}
 .tabs button[aria-selected=true]{background:color-mix(in srgb,var(--accent) 16%,var(--surface));color:var(--accent);border-color:color-mix(in srgb,var(--accent) 55%,var(--line));box-shadow:0 0 14px color-mix(in srgb,var(--accent) 22%,transparent)}
 .tabs button.done .n{background:var(--accent);color:var(--accent-ink)}
-body.cid .tec,body:not(.cid) .cid{display:none!important}
 </style>
 <div class="shell">
   <header class="top">
@@ -65,13 +61,8 @@ body.cid .tec,body:not(.cid) .cid{display:none!important}
         <svg class="compass" viewBox="0 0 48 48" fill="none" aria-hidden="true"><circle cx="24" cy="24" r="21" stroke="var(--accent)" stroke-width="2.5"/><path d="M24 10v28M10 24h28" stroke="var(--accent)" stroke-width="1.4" opacity=".5"/><path d="M15 31l4-13 12-4-5 13z" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linejoin="round"/><circle cx="24" cy="24" r="2.4" fill="var(--accent)"/></svg>
         <h1>Pré-cadastro Territorial</h1>
       </div>
-      <p class="tec">Reconhecimento inicial de comunidades tradicionais: ficha, perímetro, mapa falado, checagem geométrica e exportação para Google Earth, QGIS e KoboToolbox.</p>
-      <p class="cid">Um primeiro registro da comunidade e do território, feito pela própria comunidade, para mostrar onde vocês vivem e o que precisam.</p>
+      <p>Registro inicial do território feito pela própria comunidade: ficha, perímetro, mapa falado, checagem e exportação para Google Earth, QGIS e KoboToolbox.</p>
       <div class="row" style="margin-top:10px;gap:8px"><button class="about" id="aboutBtn" type="button" style="margin:0">Sobre este protótipo</button><span class="pill" id="netPill"></span><button class="about" id="installBtn" type="button" style="margin:0" hidden>Instalar no celular</button></div>
-    </div>
-    <div class="mode" role="group" aria-label="Modo de leitura">
-      <button id="mTec" type="button" aria-pressed="true">Modo Técnico</button>
-      <button id="mCid" type="button" aria-pressed="false">Modo Cidadão</button>
     </div>
   </header>
 
@@ -106,8 +97,7 @@ legend{font-family:var(--fd);font-weight:600;font-size:.95rem;padding:0 6px}
 </style>
 <section class="panel" id="p-comunidade" role="tabpanel">
   <h2>Ficha da comunidade</h2>
-  <p class="lede tec">Dados mínimos para o reconhecimento inicial. Os campos acompanham o tipo de informação que a Plataforma de Territórios Tradicionais (MPF) publica: identificação, segmento, usos, conflitos e demandas.</p>
-  <p class="lede cid">Conte quem é a comunidade, como vocês usam a terra e quais são os problemas. Não precisa preencher tudo de uma vez.</p>
+  <p class="lede">Conte quem é a comunidade, como usa a terra e quais são os problemas. Os campos seguem o que a Plataforma de Territórios Tradicionais (MPF) registra. Não precisa preencher tudo de uma vez.</p>
   <div class="grid">
     <label class="f">Nome da comunidade *<input type="text" id="nome" autocomplete="off"></label>
     <label class="f">Povo ou segmento *<select id="segmento"></select></label>
@@ -124,8 +114,7 @@ legend{font-family:var(--fd);font-weight:600;font-size:.95rem;padding:0 6px}
     <label class="f" style="margin-top:12px">Descreva os conflitos<textarea id="conflitos_desc"></textarea></label></fieldset>
   <label class="f" style="margin-top:16px">Demandas da comunidade<textarea id="demandas"></textarea></label>
   <fieldset class="consent"><legend>Consentimento da comunidade</legend>
-    <p class="tec" style="margin:0 0 10px;font-size:.85rem">Consulta livre, prévia e informada (Convenção 169 da OIT). Registre que a decisão de mapear foi coletiva antes de levantar qualquer dado.</p>
-    <p class="cid" style="margin:0 0 10px;font-size:.85rem">Antes de mapear, a comunidade precisa se reunir e concordar. O mapa é de vocês.</p>
+    <p style="margin:0 0 10px;font-size:.85rem">Antes de mapear, a comunidade precisa se reunir e concordar (consulta livre, prévia e informada, Convenção 169 da OIT). O mapa é da comunidade.</p>
     <div class="grid">
       <label class="chip"><input type="checkbox" id="consentimento">A comunidade reunida autorizou este mapeamento</label>
       <label class="f">Data da reunião<input type="date" id="data_assembleia"></label>
@@ -159,8 +148,7 @@ details.howto li{margin-bottom:6px}
 </style>
 <section class="panel" id="p-territorio" role="tabpanel" hidden>
   <h2>Perímetro do território</h2>
-  <p class="lede tec">Quatro entradas possíveis. Todas viram o mesmo polígono, em SIRGAS 2000 (lat/long), com área e perímetro calculados em UTM no fuso do centro do território.</p>
-  <p class="lede cid">Escolha um jeito de mostrar o limite do território. Se vocês desenharam no papel, use a etapa “Mapa falado”.</p>
+  <p class="lede">Escolha um jeito de mostrar o limite do território. Todos viram o mesmo polígono em SIRGAS 2000, com área e perímetro calculados em UTM. Se o mapa foi desenhado no papel, use a etapa “Mapa falado”.</p>
 <style>
 .gpsbox{display:flex;flex-direction:column;gap:10px}
 .gpsread{font-family:var(--fd);font-size:1.25rem;font-weight:700}
@@ -170,8 +158,7 @@ details.howto li{margin-bottom:6px}
   <div class="ways">
     <div class="way gpsbox">
       <h3>1. Caminhar com GPS</h3>
-      <p class="tec">Caminhamento pelo limite com o GPS do aparelho. Cada vértice é a média de várias leituras com o aparelho parado. Funciona sem internet.</p>
-      <p class="cid">Andem pelo limite do território. Em cada canto, parem e toquem em “Marcar vértice aqui”. Não precisa de internet.</p>
+      <p>Ande pelo limite do território. Em cada canto, pare e toque em “Marcar vértice aqui”: o app faz a média de várias leituras. Funciona sem internet.</p>
       <div class="msg" id="gpsStat">GPS desligado.</div>
       <div class="row"><button class="btn pri" type="button" id="gpsOn">Ligar GPS</button><button class="btn" type="button" id="gpsMark" disabled>Marcar vértice aqui</button><button class="btn sm" type="button" id="gpsUndo">Desfazer último</button><a class="btn sm" href="#map">Ver no mapa ↓</a></div>
       <label class="f">Leituras por vértice<select id="gpsN"><option value="1">1 (rápido)</option><option value="5" selected>5</option><option value="10">10</option><option value="30">30 (mais estável)</option></select></label>
@@ -179,8 +166,7 @@ details.howto li{margin-bottom:6px}
     </div>
     <div class="way gpsbox">
       <h3>Mapa de fundo offline</h3>
-      <p class="tec">Imagem georreferenciada (JPG/PNG + world file .jgw/.pgw/.wld, ou KMZ com sobreposição). Fica guardada no aparelho e aparece sob o perímetro e a posição do GPS, sem internet.</p>
-      <p class="cid">Carregue em casa, com internet, a imagem da região da comunidade. Depois ela aparece no campo, mesmo sem sinal.</p>
+      <p>Carregue em casa, com internet, uma imagem georreferenciada da região (JPG/PNG com world file .jgw/.pgw/.wld, ou KMZ). Ela fica guardada no aparelho e aparece no campo, mesmo sem sinal.</p>
       <label class="f">Coordenadas do world file<select id="bmCrs"><option value="geo">Lat/long (SIRGAS 2000 ou WGS 84)</option></select></label>
       <div class="row"><label class="btn pri">Carregar imagem<input type="file" id="bmIn" accept=".jpg,.jpeg,.png,.jgw,.pgw,.jpgw,.pngw,.wld,.kmz" multiple hidden></label><button class="btn sm" type="button" id="bmDel" hidden>Remover</button></div>
       <div id="bmStat"></div>
@@ -259,8 +245,7 @@ details.howto li{margin-bottom:6px}
 </style>
 <section class="panel" id="p-mapafalado" role="tabpanel" hidden>
   <h2>Mapa falado</h2>
-  <p class="lede tec">Georreferenciamento do croqui da oficina por transformação afim (mínimos quadrados) a partir de pontos de controle com coordenadas conhecidas. O resultado é aproximado e serve para o reconhecimento inicial, não para peça técnica.</p>
-  <p class="lede cid">Tire uma foto do mapa que a comunidade desenhou. Depois marque no desenho alguns lugares que vocês sabem onde ficam de verdade (a igreja, a ponte, a escola) e contorne o território.</p>
+  <p class="lede">Fotografe o mapa que a comunidade desenhou e marque nele lugares cuja posição real se conhece (igreja, ponte, escola). O app ajusta o desenho ao mapa por esses pontos de controle. O resultado é aproximado: serve para o reconhecimento inicial, não para peça técnica.</p>
   <ol class="steps">
     <li>Fotografe o croqui de cima, com boa luz, e carregue a foto.</li>
     <li>Marque pelo menos 3 pontos de controle bem espalhados e informe a coordenada de cada um (do GPS do celular ou do Google Earth).</li>
@@ -317,8 +302,7 @@ details.howto li{margin-bottom:6px}
 </style>
 <section class="panel" id="p-checagem" role="tabpanel" hidden>
   <h2>Checagem antes do envio</h2>
-  <p class="lede tec">Validação topológica e de consistência do polígono e da ficha: fechamento, vértices repetidos, autointerseção, segmentos curtos, ângulos agudos, área coerente, limites do Brasil e compatibilidade do método com a finalidade.</p>
-  <p class="lede cid">O aplicativo confere se o desenho do território tem algum erro que faria o cadastro voltar. Verde está certo, âmbar merece atenção, vermelho precisa corrigir.</p>
+  <p class="lede">O app confere se o desenho tem erros que fariam o cadastro voltar: fechamento, vértices repetidos, autointerseção, ângulos agudos, área e ficha. Verde está certo, âmbar merece atenção, vermelho precisa corrigir.</p>
   <div class="score" id="score"></div>
   <ul class="checks" id="checks"></ul>
   <div class="next"><button class="btn pri" type="button" data-go="precisao">Próximo: precisão →</button></div>
@@ -341,8 +325,7 @@ details.howto li{margin-bottom:6px}
 </style>
 <section class="panel" id="p-precisao" role="tabpanel" hidden>
   <h2>Protocolo de precisão</h2>
-  <p class="lede tec">Separa mapeamento participativo de georreferenciamento certificado. Informe como os pontos foram coletados e para que o mapa vai servir.</p>
-  <p class="lede cid">Um mapa feito pela comunidade com o celular vale muito para mostrar o território. Para virar título no cartório, o INCRA exige medição feita por um profissional com equipamento de precisão.</p>
+  <p class="lede">Um mapa feito com o celular vale muito para mostrar o território. Para certificação no SIGEF e titulação, o INCRA exige levantamento por profissional habilitado, com equipamento de precisão. Informe como os pontos foram coletados e para que o mapa vai servir.</p>
   <div class="grid">
     <label class="f">Como os pontos foram coletados<select id="metodo"></select></label>
     <label class="f">Para que o mapa vai servir<select id="finalidade"></select></label>
@@ -378,8 +361,7 @@ details.howto li{margin-bottom:6px}
 </style>
 <section class="panel" id="p-exportar" role="tabpanel" hidden>
   <h2>Exportar e kit de campo</h2>
-  <p class="lede tec">Saídas em formatos abertos. O formato aceito pela Plataforma de Territórios Tradicionais deve ser confirmado com a 6ª CCR/MPF (6ccr-plataformaterritorios@mpf.mp.br).</p>
-  <p class="lede cid">Leve o registro para o Google Earth, para a associação ou para o Ministério Público Federal.</p>
+  <p class="lede">Leve o registro para o Google Earth, para a associação ou para o Ministério Público Federal. O formato aceito pela Plataforma de Territórios Tradicionais deve ser confirmado com a 6ª CCR/MPF (6ccr-plataformaterritorios@mpf.mp.br).</p>
   <div class="summary" id="summary"></div>
   <div class="exgrid">
     <div class="ex"><h3>Google Earth (KML)</h3><p>Perímetro com estilo pronto e a ficha anexada. No Google Earth Pro também dá para colar o texto copiado direto em “Lugares”.</p><div class="row"><button class="btn sm pri" data-ex="kml">Baixar (.zip)</button><button class="btn sm" data-cp="kml">Copiar KML</button></div></div>
@@ -491,8 +473,6 @@ function doneTab(id){if(id==='comunidade')return!!(S.f.nome&&S.f.segmento&&S.f.m
 function go(id){S.tab=id;TABS.forEach(([t])=>$('p-'+t).hidden=t!==id);renderTabs();if(id==='checagem')renderChecks();if(id==='precisao')renderPrec();if(id==='exportar')renderSummary();if(id==='mapafalado')drawCanvas();if(id==='territorio')drawMap();persist();window.scrollTo({top:0,behavior:'smooth'})}
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b)go(b.dataset.tab)});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(b.dataset.go)});
-function setMode(c){S.cid=c;document.body.classList.toggle('cid',c);$('mTec').setAttribute('aria-pressed',!c);$('mCid').setAttribute('aria-pressed',c);persist()}
-$('mTec').onclick=()=>setMode(false);$('mCid').onclick=()=>setMode(true);
 $('aboutBtn').onclick=()=>$('aboutOv').hidden=false;$('aboutX').onclick=()=>$('aboutOv').hidden=true;$('aboutOv').onclick=e=>{if(e.target.id==='aboutOv')e.target.hidden=true};
 
 /* ---------- ficha ---------- */
@@ -656,7 +636,7 @@ function affine(){if(S.cps.length<3)return null;const z=zoneOf(S.cps[0].lon);con
 function drawCanvas(){$('cpList').innerHTML=S.cps.map((c,i)=>`<li><span><b>C${i+1}</b> ${nf(c.lat,5)}, ${nf(c.lon,5)}</span><button type="button" data-del="${i}" aria-label="Remover C${i+1}">×</button></li>`).join('')||'<li style="color:var(--muted)">Nenhum ainda</li>';
  $('perInfo').textContent=`Perímetro: ${S.per.length} vértice(s) marcados no desenho.`;
  const af=affine();$('mfRes').innerHTML=!af?`<p class="msg">Marque pelo menos 3 pontos de controle (${S.cps.length}/3).</p>`:af.err?`<p class="msg err">${af.err}</p>`:
-  `<p class="msg ${af.rms>50?'err':af.rms>15?'':'ok'}"><span class="tec">Ajuste afim: erro médio quadrático de ${nf(af.rms,1)} m nos ${S.cps.length} pontos de controle${S.cps.length===3?' (com 3 pontos o ajuste é exato; use 4 ou mais para medir o erro)':''}.</span><span class="cid">O desenho foi encaixado no mapa com erro médio de ${nf(af.rms,0)} m.</span>${af.rms>50?' Revise as coordenadas ou a posição dos pontos.':''}</p>`;
+  `<p class="msg ${af.rms>50?'err':af.rms>15?'':'ok'}">Ajuste afim: erro médio quadrático de ${nf(af.rms,1)} m nos ${S.cps.length} pontos de controle${S.cps.length===3?' (com 3 pontos o ajuste é exato; use 4 ou mais para medir o erro)':''}.${af.rms>50?' Revise as coordenadas ou a posição dos pontos.':''}</p>`;
  if(!img||cv.hidden)return;ctx.drawImage(img,0,0);const s=Math.max(cv.width,cv.height)/900;
  if(S.per.length){ctx.beginPath();S.per.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));if(S.per.length>2)ctx.closePath();ctx.fillStyle='rgba(217,148,86,.25)';ctx.fill();ctx.strokeStyle='#D99456';ctx.lineWidth=3*s;ctx.stroke();
   S.per.forEach(p=>{ctx.beginPath();ctx.arc(p[0],p[1],5*s,0,7);ctx.fillStyle='#D99456';ctx.fill()})}
@@ -788,7 +768,7 @@ try{navigator.storage?.persist?.()}catch(e){}
 net();
 
 /* ---------- início ---------- */
-function start(d){if(d&&Object.keys(d).length)S=Object.assign(S,d);fillForm();setMode(!!S.cid);$('coordMode').value=S.coordMode;$('utmZone').value=S.zone;$('utmZone').hidden=S.coordMode!=='utm';renderPrec();drawMap();drawCanvas();go(S.tab||'comunidade')}
+function start(d){if(d&&Object.keys(d).length)S=Object.assign(S,d);fillForm();$('coordMode').value=S.coordMode;$('utmZone').value=S.zone;$('utmZone').hidden=S.coordMode!=='utm';renderPrec();drawMap();drawCanvas();go(S.tab||'comunidade')}
 hot?.ready?hot.ready(start):start({});
 }
 </script>
