@@ -246,12 +246,14 @@ details.howto li{margin-bottom:6px}
 <section class="panel" id="p-mapafalado" role="tabpanel" hidden>
   <h2>Mapa falado</h2>
   <p class="lede">Fotografe o mapa que a comunidade desenhou e marque nele lugares cuja posição real se conhece (igreja, ponte, escola). O app ajusta o desenho ao mapa por esses pontos de controle. O resultado é aproximado: serve para o reconhecimento inicial, não para peça técnica.</p>
-  <ol class="steps">
-    <li>Fotografe o croqui de cima, com boa luz, e carregue a foto.</li>
-    <li>Marque pelo menos 3 pontos de controle bem espalhados e informe a coordenada de cada um (do GPS do celular ou do Google Earth).</li>
-    <li>Troque para “Perímetro” e clique no contorno do território, na ordem.</li>
-    <li>Gere o pacote para o Google Earth e confira o desenho sobre a imagem de satélite.</li>
-  </ol>
+<style>
+.guide{display:flex;gap:14px;align-items:flex-start;background:var(--accent-soft);border:1px solid color-mix(in srgb,var(--accent) 45%,var(--line));border-radius:14px;padding:14px 16px;margin-bottom:14px;position:sticky;top:8px;z-index:3}
+.guide .gn{flex:none;width:34px;height:34px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-family:var(--fd);font-weight:700}
+.guide b{display:block;font-family:var(--fd);font-size:1rem;margin-bottom:2px}
+.guide p{margin:0;font-size:.88rem}
+.guide .btn{margin-top:10px}
+</style>
+  <div class="guide" id="mfGuide" aria-live="polite"></div>
   <div class="mf">
     <div class="canvasWrap" id="cw">
       <div id="photoBtn" class="photoPick">
@@ -617,10 +619,10 @@ $('pendGps').onclick=()=>{if(!('geolocation' in navigator)){toast('Este aparelho
   $('pendCoord').value=(la/sw).toFixed(7)+', '+(lo/sw).toFixed(7);toast(`Posição lida: ±${nf(ac/rs.length,0)} m (${rs.length} leituras). Toque em Salvar ponto`)};
  const t=setTimeout(end,20000);id=navigator.geolocation.watchPosition(p=>{rs.push(p.coords);if(rs.length>=5){clearTimeout(t);end()}},err=>{clearTimeout(t);end();if(err.code===1)toast('Localização bloqueada. Libere nas configurações do navegador')},{enableHighAccuracy:true,maximumAge:0,timeout:20000})};
 function setMf(m){mfMode=m;$('modeCp').setAttribute('aria-pressed',m==='cp');$('modePer').setAttribute('aria-pressed',m==='per')}
-$('modeCp').onclick=()=>setMf('cp');$('modePer').onclick=()=>setMf('per');
+$('modeCp').onclick=()=>{setMf('cp');drawCanvas()};$('modePer').onclick=()=>{setMf('per');drawCanvas()};
 cv.addEventListener('click',e=>{const r=cv.getBoundingClientRect(),px=(e.clientX-r.left)*cv.width/r.width,py=(e.clientY-r.top)*cv.height/r.height;
- if(mfMode==='cp'){pending={px,py};$('pend').hidden=false;$('pendN').textContent='C'+(S.cps.length+1);$('pendCoord').value='';$('pendCoord').focus()}else{S.per.push([px,py]);persist()}drawCanvas()});
-$('pendOk').onclick=()=>{const g=parseGeo($('pendCoord').value);if(!g){toast('Coordenada não reconhecida. Ex.: -20.6612, -42.5231');return}S.cps.push({px:pending.px,py:pending.py,lon:g[0],lat:g[1]});pending=null;$('pend').hidden=true;persist();drawCanvas()};
+ if(mfMode==='cp'){pending={px,py};$('pend').hidden=false;$('pendN').textContent='C'+(S.cps.length+1);$('pendCoord').value='';setTimeout(()=>$('pend').scrollIntoView({behavior:'smooth',block:'center'}),60)}else{S.per.push([px,py]);persist()}drawCanvas()});
+$('pendOk').onclick=()=>{const g=parseGeo($('pendCoord').value);if(!g){toast('Coordenada não reconhecida. Ex.: -20.6612, -42.5231');return}S.cps.push({px:pending.px,py:pending.py,lon:g[0],lat:g[1]});pending=null;$('pend').hidden=true;persist();drawCanvas();toast(`Ponto C${S.cps.length} salvo`+(S.cps.length<3?`. Faltam ${3-S.cps.length}`:''));$('cw').scrollIntoView({behavior:'smooth',block:'center'})};
 $('pendNo').onclick=()=>{pending=null;$('pend').hidden=true;drawCanvas()};
 $('pendCoord').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('pendOk').click()}});
 $('mfUndo').onclick=()=>{if(mfMode==='per'?S.per.pop():S.cps.pop())persist();drawCanvas()};
@@ -633,7 +635,15 @@ function affine(){if(S.cps.length<3)return null;const z=zoneOf(S.cps[0].lon);con
  const a=solve3(M,bx),b=solve3(M,by);if(!a||!b)return{err:'Os pontos de controle estão alinhados ou muito próximos. Espalhe-os pelo desenho.'};
  const f=(px,py)=>[a[0]+a[1]*px+a[2]*py,b[0]+b[1]*px+b[2]*py];const res=P.map(p=>{const q=f(p.px,p.py);return Math.hypot(q[0]-p.u[0],q[1]-p.u[1])});
  return{z,f,res,rms:Math.sqrt(res.reduce((s,r)=>s+r*r,0)/res.length),geo:(px,py)=>{const q=f(px,py);return fromUTM(q[0],q[1],z)}}}
-function drawCanvas(){$('cpList').innerHTML=S.cps.map((c,i)=>`<li><span><b>C${i+1}</b> ${nf(c.lat,5)}, ${nf(c.lon,5)}</span><button type="button" data-del="${i}" aria-label="Remover C${i+1}">×</button></li>`).join('')||'<li style="color:var(--muted)">Nenhum ainda</li>';
+function guide(){const g=$('mfGuide');let n,t,d,b='';
+ if(!img){n=1;t='Foto do croqui';d=S.cps.length||S.per.length?'Suas marcações estão salvas. Carregue de novo a mesma foto para continuar.':'Tire uma foto do mapa desenhado pela comunidade ou escolha uma da galeria.'}
+ else if(S.cps.length<3&&mfMode==='cp'){n=2;t=`Pontos de controle (${S.cps.length} de 3)`;d=pending?'Agora informe onde fica esse lugar: toque em “Usar minha posição (GPS)” se estiver nele, ou digite a coordenada.':'Toque na foto em cima de um lugar que todos conhecem e cuja localização real dá para saber: igreja, escola, ponte, encontro de rios. Escolha lugares espalhados pelo desenho.'}
+ else if(mfMode==='cp'){n=3;t=`${S.cps.length} pontos de controle marcados`;d='Pode marcar mais pontos para melhorar o encaixe, ou seguir para o contorno do território.';b='<button class="btn sm pri" type="button" id="gPer">Ir para o perímetro →</button>'}
+ else if(S.per.length<3){n=3;t=`Perímetro (${S.per.length} vértices)`;d='Toque na foto seguindo o limite do território, um canto depois do outro, na ordem. Errou? Use “Desfazer”.'}
+ else{n=4;t=`Perímetro com ${S.per.length} vértices`;d=S.cps.length<3?'Faltam pontos de controle: volte em “Pontos de controle” e marque pelo menos 3.':'Quando terminar o contorno, toque em “Usar como perímetro”. Para conferir sobre a imagem de satélite, gere o pacote para o Google Earth.';b=S.cps.length>=3?'<button class="btn sm pri" type="button" id="gUse">Usar como perímetro</button>':''}
+ g.innerHTML=`<span class="gn">${n}</span><div><b>${t}</b><p>${d}</p>${b}</div>`;
+ const gp=$('gPer');if(gp)gp.onclick=()=>{setMf('per');drawCanvas()};const gu=$('gUse');if(gu)gu.onclick=()=>$('mfUse').click()}
+function drawCanvas(){guide();$('cpList').innerHTML=S.cps.map((c,i)=>`<li><span><b>C${i+1}</b> ${nf(c.lat,5)}, ${nf(c.lon,5)}</span><button type="button" data-del="${i}" aria-label="Remover C${i+1}">×</button></li>`).join('')||'<li style="color:var(--muted)">Nenhum ainda</li>';
  $('perInfo').textContent=`Perímetro: ${S.per.length} vértice(s) marcados no desenho.`;
  const af=affine();$('mfRes').innerHTML=!af?`<p class="msg">Marque pelo menos 3 pontos de controle (${S.cps.length}/3).</p>`:af.err?`<p class="msg err">${af.err}</p>`:
   `<p class="msg ${af.rms>50?'err':af.rms>15?'':'ok'}">Ajuste afim: erro médio quadrático de ${nf(af.rms,1)} m nos ${S.cps.length} pontos de controle${S.cps.length===3?' (com 3 pontos o ajuste é exato; use 4 ou mais para medir o erro)':''}.${af.rms>50?' Revise as coordenadas ou a posição dos pontos.':''}</p>`;
