@@ -93,6 +93,13 @@ legend{font-family:var(--fd);font-weight:600;font-size:.95rem;padding:0 6px}
 .chip:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
 .consent{background:var(--warn-soft);border-color:color-mix(in srgb,var(--warn) 45%,var(--line))}
 .consent legend{color:var(--warn)}
+.ata{margin-top:14px;padding-top:14px;border-top:1px solid color-mix(in srgb,var(--warn) 35%,var(--line));display:flex;flex-direction:column;gap:10px}
+.ata p{margin:0;font-size:.84rem}
+.ataList{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px}
+.ataList li{background:var(--surface-2);border:1px solid var(--line);border-radius:10px;overflow:hidden;font-size:.74rem;position:relative}
+.ataList img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover}
+.ataList span{display:block;padding:6px 8px;color:var(--muted)}
+.ataList button{position:absolute;top:4px;right:4px;width:32px;height:32px;border-radius:50%;border:0;background:rgba(26,18,12,.85);color:#F3E9DC;font-size:1.1rem;cursor:pointer}
 .next{display:flex;justify-content:flex-end;margin-top:22px}
 </style>
 <section class="panel" id="p-comunidade" role="tabpanel">
@@ -119,6 +126,13 @@ legend{font-family:var(--fd);font-weight:600;font-size:.95rem;padding:0 6px}
       <label class="chip"><input type="checkbox" id="consentimento">A comunidade reunida autorizou este mapeamento</label>
       <label class="f">Data da reunião<input type="date" id="data_assembleia"></label>
       <label class="f">Participantes<input type="number" id="participantes" min="0" inputmode="numeric"></label>
+    </div>
+    <div class="ata">
+      <b>Foto da ata ou termo assinado</b>
+      <p>Fotografe todas as páginas, inclusive as folhas de assinatura. As fotos ficam só neste aparelho e saem apenas no pacote de documentos da etapa Exportar.</p>
+      <div class="row"><label class="btn sm pri">Fotografar página<input type="file" id="ataCam" accept="image/*" capture="environment" hidden></label><label class="btn sm">Escolher da galeria<input type="file" id="ataIn" accept="image/*" multiple hidden></label></div>
+      <ul class="ataList" id="ataList"></ul>
+      <p class="note" style="margin:0">Sem modelo de ata? Baixe o termo de anuência na etapa Exportar, imprima e leve para a reunião.</p>
     </div>
   </fieldset>
   <div class="next"><button class="btn pri" type="button" data-go="territorio">Próximo: território →</button></div>
@@ -370,6 +384,7 @@ details.howto li{margin-bottom:6px}
     <div class="ex"><h3>QGIS / QField (GeoJSON)</h3><p>Polígono em SIRGAS 2000 (lat/long) com todos os campos da ficha como atributos.</p><div class="row"><button class="btn sm pri" data-ex="geojson">Baixar (.json)</button><button class="btn sm" data-cp="geojson">Copiar</button></div></div>
     <div class="ex"><h3>Formulário offline (Kobo / ODK)</h3><p>XLSForm com os mesmos campos, perímetro por caminhamento e lugares importantes com nível de sigilo. Importe no KoboToolbox e use no KoboCollect sem sinal.</p><div class="row"><button class="btn sm pri" data-ex="xlsform">Baixar (.xlsx)</button></div></div>
     <div class="ex"><h3>Ficha de pré-cadastro</h3><p>Resumo em texto para ofício, e-mail ou impressão.</p><div class="row"><button class="btn sm pri" data-ex="ficha">Baixar (.txt)</button><button class="btn sm" data-cp="ficha">Copiar</button></div></div>
+    <div class="ex"><h3>Pacote com documentos</h3><p>Fotos da ata ou termo assinado, com data e código de verificação de cada página, junto da ficha e do perímetro. Use só para quem a comunidade autorizou.</p><div class="row"><button class="btn sm pri" data-ex="docs">Baixar (.zip)</button></div></div>
     <div class="ex"><h3>Termo de anuência</h3><p>Modelo de ata da reunião que autorizou o mapeamento, para a comunidade assinar.</p><div class="row"><button class="btn sm pri" data-ex="termo">Baixar (.txt)</button><button class="btn sm" data-cp="termo">Copiar</button></div></div>
     <div class="ex"><h3>Próximos passos</h3><p>Cadastro na Plataforma de Territórios Tradicionais e orientação passo a passo da regularização.</p><div class="row"><a class="btn sm" href="https://territoriostradicionais.mpf.mp.br/" target="_blank" rel="noopener">Abrir a PTT</a><a class="btn sm" href="https://claude.ai/artifact/6dYg4woTRMdhBFuzaEiaKB" target="_blank" rel="noopener">Bússola Fundiária</a></div></div>
   </div>
@@ -609,6 +624,25 @@ $('bmIn').onchange=e=>{const fs=[...e.target.files];if(fs.length)bmLoad(fs);e.ta
 $('bmDel').onclick=async()=>{try{await idbDo('readwrite',st=>st.delete('basemap'))}catch(e){}bmSet(null)};
 (async()=>{try{const r=await idbDo('readonly',st=>st.get('basemap'));if(r&&r.blob)bmSet(r)}catch(e){}})();
 
+/* ---------- ata / termo assinado (fotos só no aparelho, sem metadados) ---------- */
+let ata=[],ataUrls=[];
+async function sha256(blob){try{const b=await crypto.subtle.digest('SHA-256',await blob.arrayBuffer());return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){return''}}
+function clean(file){return new Promise((ok,no)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const s=Math.min(1,2400/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*s);c.height=Math.round(im.naturalHeight*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?ok(b):no(new Error('falha ao processar')),'image/jpeg',.88)};im.onerror=()=>{URL.revokeObjectURL(u);no(new Error('imagem ilegível'))};im.src=u})}
+function ataRender(){ataUrls.forEach(URL.revokeObjectURL);ataUrls=ata.map(a=>URL.createObjectURL(a.blob));
+ $('ataList').innerHTML=ata.map((a,i)=>`<li><img src="${ataUrls[i]}" alt="Página ${i+1} da ata"><span>Página ${i+1} · ${esc(a.quando)}</span><button type="button" data-ad="${i}" aria-label="Remover página ${i+1}">×</button></li>`).join('');renderTabs()}
+async function ataSave(){try{await idbDo('readwrite',st=>st.put(ata,'ata'))}catch(e){toast('Não foi possível guardar a foto neste aparelho')}}
+async function ataAdd(e){const fs=[...e.target.files];e.target.value='';if(!fs.length)return;
+ for(const f of fs){try{const b=await clean(f),d=new Date();ata.push({blob:b,hash:await sha256(b),quando:d.toLocaleDateString('pt-BR')+' '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}),iso:d.toISOString()})}catch(err){toast('Não foi possível usar a foto: '+err.message)}}
+ await ataSave();ataRender();toast(`Página${fs.length>1?'s':''} da ata guardada${fs.length>1?'s':''}`)}
+$('ataCam').onchange=ataAdd;$('ataIn').onchange=ataAdd;
+$('ataList').onclick=async e=>{const b=e.target.closest('[data-ad]');if(!b)return;if(!b.dataset.sure){b.dataset.sure=1;b.textContent='?';toast('Toque de novo no × para remover a página');setTimeout(()=>{delete b.dataset.sure;b.textContent='×'},3500);return}ata.splice(+b.dataset.ad,1);await ataSave();ataRender()};
+(async()=>{try{const r=await idbDo('readonly',st=>st.get('ata'));if(Array.isArray(r)){ata=r;ataRender()}}catch(e){}})();
+async function docsZip(){if(!ata.length){toast('Nenhuma página da ata anexada (etapa Comunidade)');go('comunidade');return}
+ const Z=await lib(JSZIP,'JSZip'),z=new Z(),reg=['REGISTRO DE DOCUMENTOS DO PRÉ-CADASTRO TERRITORIAL','Comunidade: '+(S.f.nome||'—'),'Gerado em: '+new Date().toLocaleString('pt-BR'),'','As imagens foram regravadas sem metadados de localização. O código SHA-256 permite verificar se o arquivo foi alterado.',''];
+ ata.forEach((a,i)=>{const n=`ata_pagina_${String(i+1).padStart(2,'0')}.jpg`;z.file('documentos/'+n,a.blob);reg.push(`${n} | anexada em ${a.quando} | SHA-256 ${a.hash||'indisponível'}`)});
+ z.file('documentos/registro_documentos.txt',reg.join('\n'));z.file(slug()+'_ficha.txt',ficha());if(S.pts.length>2){z.file(slug()+'.json',geojson());z.file(slug()+'.kml',kml())}
+ return save(slug()+'_pacote_documentos.zip',await z.generateAsync({type:'blob'}))}
+
 /* ---------- mapa falado ---------- */
 let img=null,mfMode='cp',pending=null;const cv=$('mfCanvas'),ctx=cv.getContext('2d');
 function loadPhoto(e){const f=e.target.files[0];e.target.value='';if(!f)return;const u=URL.createObjectURL(f);const im=new Image();im.onload=()=>{if(img&&img.src.startsWith('blob:'))URL.revokeObjectURL(img.src);img=im;cv.width=im.naturalWidth;cv.height=im.naturalHeight;cv.hidden=false;$('photoBtn').hidden=true;$('photoSwap').hidden=false;drawCanvas();if(S.cps.length||S.per.length)toast('Foto nova carregada. Confira se as marcações ainda batem com o desenho')};im.onerror=()=>toast('Não foi possível abrir esta imagem');im.src=u}
@@ -684,6 +718,7 @@ function checks(){const L=[];const add=(s,t)=>L.push({s,t});const f=S.f;
   if(n>2000)add('warn',`Muitos vértices (${n}). Simplifique antes de enviar a sistemas on-line.`)}
  const miss=[['nome','nome da comunidade'],['segmento','povo ou segmento'],['municipio','município'],['uf','UF']].filter(([k])=>!f[k]).map(x=>x[1]);
  add(miss.length?'err':'ok',miss.length?`Ficha incompleta: falta ${miss.join(', ')}.`:'Ficha com identificação mínima completa.');
+ if(f.consentimento)add(ata.length?'ok':'warn',ata.length?`Ata ou termo assinado anexado (${ata.length} página${ata.length>1?'s':''}).`:'Consentimento marcado, mas sem foto da ata ou termo assinado. Anexe na etapa Comunidade.');
  add(f.consentimento?'ok':'err',f.consentimento?`Consentimento da comunidade registrado${f.data_assembleia?' em '+f.data_assembleia.split('-').reverse().join('/'):''}.`:'Consentimento da comunidade não registrado. Sem ele, não envie nem divulgue o mapa.');
  if(!S.usos.length)add('warn','Nenhum uso do território marcado.');
  const pv=precVerdict();if(pv)add(pv.s,pv.t);else add('warn','Informe o método de coleta e a finalidade na etapa Precisão.');
@@ -701,7 +736,7 @@ function renderPrec(){$('ptab').tBodies[0].innerHTML=MET.map(m=>`<tr class="${m[
 /* ---------- exportação ---------- */
 const slug=()=>(S.f.nome||'comunidade').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\w]+/g,'_').replace(/^_|_$/g,'').toLowerCase()||'comunidade';
 function props(){const f=S.f,o={nome_comunidade:f.nome||'',segmento:f.segmento==='Outro'?(f.segmento_outro||'Outro'):(f.segmento||''),municipio:f.municipio||'',uf:f.uf||'',familias:f.familias?+f.familias:null,associacao:f.associacao||'',referencia:f.referencia||'',autodefinicao:f.autodef||'',usos:S.usos.join('; '),conflitos:S.conf.join('; '),conflitos_desc:f.conflitos_desc||'',demandas:f.demandas||'',consentimento:!!f.consentimento,data_assembleia:f.data_assembleia||'',participantes:f.participantes?+f.participantes:null,metodo_coleta:(MET.find(m=>m[0]===f.metodo)||[])[1]||'',finalidade:(FIN.find(m=>m[0]===f.finalidade)||[])[1]||'',origem_geometria:S.src,data_precadastro:today(),sistema_referencia:'SIRGAS 2000 (EPSG:4674)'};
- if(S.gpsAcc&&S.gpsAcc.length&&String(S.src).startsWith('GPS'))o.precisao_media_gps_m=+(S.gpsAcc.reduce((a,b)=>a+b,0)/S.gpsAcc.length).toFixed(1);if(S.pts.length>2){const{z,xy}=proj(S.pts),ap=areaPerim(xy);o.area_ha=+(ap.a/1e4).toFixed(4);o.perimetro_m=+ap.per.toFixed(2);o.fuso_utm_calculo=z+'S'}return o}
+ o.ata_paginas=ata.length;if(S.gpsAcc&&S.gpsAcc.length&&String(S.src).startsWith('GPS'))o.precisao_media_gps_m=+(S.gpsAcc.reduce((a,b)=>a+b,0)/S.gpsAcc.length).toFixed(1);if(S.pts.length>2){const{z,xy}=proj(S.pts),ap=areaPerim(xy);o.area_ha=+(ap.a/1e4).toFixed(4);o.perimetro_m=+ap.per.toFixed(2);o.fuso_utm_calculo=z+'S'}return o}
 function ring(){const p=S.pts.map(x=>[x[0],x[1]]);const{xy}=proj(S.pts);if(areaPerim(xy).signed<0)p.reverse();return[...p,p[0]]}
 function geojson(){return JSON.stringify({type:'FeatureCollection',name:'precadastro_territorial',crs:{type:'name',properties:{name:'urn:ogc:def:crs:EPSG::4674'}},features:[{type:'Feature',properties:props(),geometry:S.pts.length>2?{type:'Polygon',coordinates:[ring()]}:null}]},null,2)}
 function kml(){const p=props();return`<?xml version="1.0" encoding="UTF-8"?>\n<kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>${esc(p.nome_comunidade||'Pré-cadastro territorial')}</name>
@@ -760,12 +795,13 @@ document.querySelector('.exgrid').addEventListener('click',async e=>{const b=e.t
  try{if(k==='kml'){if(isCp)return copy(kml());const Z=await lib(JSZIP,'JSZip');const z=new Z();z.file(slug()+'.kml',kml());return save(slug()+'_google_earth.zip',await z.generateAsync({type:'blob'}))}
   if(k==='geojson')return isCp?copy(geojson()):save(slug()+'.json',geojson(),'application/json');
   if(k==='ficha')return isCp?copy(ficha()):save(slug()+'_ficha.txt',ficha(),'text/plain');
+  if(k==='docs')return docsZip();
   if(k==='termo')return isCp?copy(termo()):save(slug()+'_termo_anuencia.txt',termo(),'text/plain');
   if(k==='xlsform'){b.disabled=true;b.textContent='Gerando…';const d=await xlsform();await save('formulario_precadastro_kobo_odk.xlsx',d);b.disabled=false;b.textContent='Baixar (.xlsx)'}}
  catch(err){toast('Não foi possível gerar: '+err.message);b.disabled=false}});
 function renderSummary(){const p=props(),L=checks(),err=L.filter(x=>x.s==='err').length;
  $('summary').innerHTML=`<dl><dt>Comunidade</dt><dd>${esc(p.nome_comunidade||'—')}</dd><dt>Segmento</dt><dd>${esc(p.segmento||'—')}</dd><dt>Local</dt><dd>${esc([p.municipio,p.uf].filter(Boolean).join('/')||'—')}</dd><dt>Perímetro</dt><dd>${p.area_ha!=null?nf(p.area_ha)+' ha · '+S.pts.length+' vértices':'não definido'}</dd><dt>Checagem</dt><dd style="color:${err?'var(--err)':'var(--accent)'}">${err?err+' item(ns) para corrigir antes de enviar':'sem erros impeditivos'}</dd></dl>`}
-$('resetAll').onclick=()=>{const b=$('resetAll');if(b.dataset.sure){try{localStorage.removeItem(KEY)}catch(e){}S={f:{},usos:[],conf:[],pts:[],src:'',openGap:0,cps:[],per:[],tab:'comunidade',cid:S.cid,coordMode:'geo',zone:23};img=null;$('mfCanvas').hidden=true;$('photoBtn').hidden=false;fillForm();drawMap();drawCanvas();go('comunidade');b.textContent='Apagar tudo deste aparelho';delete b.dataset.sure;toast('Dados apagados')}else{b.dataset.sure=1;b.textContent='Toque de novo para confirmar';setTimeout(()=>{delete b.dataset.sure;b.textContent='Apagar tudo deste aparelho'},4000)}};
+$('resetAll').onclick=()=>{const b=$('resetAll');if(b.dataset.sure){try{localStorage.removeItem(KEY)}catch(e){}ata=[];ataSave();ataRender();S={f:{},usos:[],conf:[],pts:[],src:'',openGap:0,cps:[],per:[],tab:'comunidade',cid:S.cid,coordMode:'geo',zone:23};img=null;$('mfCanvas').hidden=true;$('photoBtn').hidden=false;fillForm();drawMap();drawCanvas();go('comunidade');b.textContent='Apagar tudo deste aparelho';delete b.dataset.sure;toast('Dados apagados')}else{b.dataset.sure=1;b.textContent='Toque de novo para confirmar';setTimeout(()=>{delete b.dataset.sure;b.textContent='Apagar tudo deste aparelho'},4000)}};
 
 /* ---------- offline e instalação ---------- */
 function net(){const p=$('netPill');const on=navigator.onLine;p.className='pill '+(on?'on':'off');p.textContent=on?(navigator.serviceWorker?.controller?'Pronto para usar sem internet':'Online'):'Sem internet: o app continua funcionando'}
