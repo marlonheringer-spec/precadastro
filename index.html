@@ -241,6 +241,8 @@ details.howto li{margin-bottom:6px}
 <style>
 .mf{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
 @media(min-width:900px){.mf{grid-template-columns:minmax(0,1fr) 300px}}
+.photoPick{display:flex;flex-direction:column;align-items:center;gap:12px;padding:28px 16px;text-align:center}
+.photoPick p{margin:0}
 .canvasWrap{background:var(--surface-2);border:1px solid var(--line);border-radius:14px;overflow:hidden;position:relative;min-height:220px;display:grid;place-items:center}
 #mfCanvas{display:block;width:100%;height:auto;cursor:crosshair;touch-action:manipulation}
 .mfSide{display:flex;flex-direction:column;gap:12px}
@@ -267,7 +269,15 @@ details.howto li{margin-bottom:6px}
   </ol>
   <div class="mf">
     <div class="canvasWrap" id="cw">
-      <label class="btn pri" id="photoBtn">Carregar foto do croqui<input type="file" id="photoIn" accept="image/*" hidden></label>
+      <div id="photoBtn" class="photoPick">
+        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z" stroke="var(--accent)" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.5" stroke="var(--accent)" stroke-width="1.6"/></svg>
+        <p>Foto do croqui feito na oficina</p>
+        <div class="row" style="justify-content:center">
+          <label class="btn pri">Tirar foto<input type="file" id="photoCam" accept="image/*" capture="environment" hidden></label>
+          <label class="btn">Escolher da galeria<input type="file" id="photoIn" accept="image/*" hidden></label>
+        </div>
+        <p class="note" style="margin:0">Fotografe de cima, com boa luz, o papel inteiro aparecendo.</p>
+      </div>
       <canvas id="mfCanvas" hidden></canvas>
     </div>
     <div class="mfSide">
@@ -277,11 +287,12 @@ details.howto li{margin-bottom:6px}
       </div>
       <div class="pend" id="pend" hidden>
         <label class="f">Coordenada do ponto <span id="pendN"></span><span class="h">Lat, long ou formato do Google Earth</span><input type="text" id="pendCoord" placeholder="-20.6612, -42.5231"></label>
+        <button class="btn sm" type="button" id="pendGps" style="margin-top:8px">Usar minha posição (GPS)</button>
         <div class="row" style="margin-top:8px"><button class="btn sm pri" type="button" id="pendOk">Salvar ponto</button><button class="btn sm" type="button" id="pendNo">Cancelar</button></div>
       </div>
       <div><b style="font-size:.85rem">Pontos de controle</b><ul class="cpList" id="cpList"></ul></div>
       <div style="font-size:.84rem" id="perInfo"></div>
-      <div class="row"><button class="btn sm" type="button" id="mfUndo">Desfazer</button><button class="btn sm" type="button" id="mfClear">Limpar marcações</button></div>
+      <div class="row"><label class="btn sm" id="photoSwap" hidden>Trocar foto<input type="file" id="photoSw" accept="image/*" hidden></label><button class="btn sm" type="button" id="mfUndo">Desfazer</button><button class="btn sm" type="button" id="mfClear">Limpar marcações</button></div>
       <div id="mfRes"></div>
       <button class="btn pri" type="button" id="mfUse">Usar como perímetro</button>
       <button class="btn" type="button" id="mfKmz">Pacote para o Google Earth (.zip)</button>
@@ -618,7 +629,13 @@ $('bmDel').onclick=async()=>{try{await idbDo('readwrite',st=>st.delete('basemap'
 
 /* ---------- mapa falado ---------- */
 let img=null,mfMode='cp',pending=null;const cv=$('mfCanvas'),ctx=cv.getContext('2d');
-$('photoIn').onchange=e=>{const f=e.target.files[0];if(!f)return;const u=URL.createObjectURL(f);const im=new Image();im.onload=()=>{img=im;cv.width=im.naturalWidth;cv.height=im.naturalHeight;cv.hidden=false;$('photoBtn').hidden=true;drawCanvas()};im.src=u;e.target.value=''};
+function loadPhoto(e){const f=e.target.files[0];e.target.value='';if(!f)return;const u=URL.createObjectURL(f);const im=new Image();im.onload=()=>{if(img&&img.src.startsWith('blob:'))URL.revokeObjectURL(img.src);img=im;cv.width=im.naturalWidth;cv.height=im.naturalHeight;cv.hidden=false;$('photoBtn').hidden=true;$('photoSwap').hidden=false;drawCanvas();if(S.cps.length||S.per.length)toast('Foto nova carregada. Confira se as marcações ainda batem com o desenho')};im.onerror=()=>toast('Não foi possível abrir esta imagem');im.src=u}
+['photoIn','photoCam','photoSw'].forEach(i=>$(i).onchange=loadPhoto);
+$('pendGps').onclick=()=>{if(!('geolocation' in navigator)){toast('Este aparelho não oferece GPS');return}const b=$('pendGps');b.disabled=true;b.textContent='Lendo GPS… fique parado';const rs=[];let id=null;
+ const end=()=>{if(id!==null)navigator.geolocation.clearWatch(id);id=null;b.disabled=false;b.textContent='Usar minha posição (GPS)';if(!rs.length){toast('Sem sinal de GPS. Vá para céu aberto e tente de novo');return}
+  let sw=0,la=0,lo=0,ac=0;rs.forEach(r=>{const w=1/Math.max(1,r.accuracy)**2;sw+=w;la+=w*r.latitude;lo+=w*r.longitude;ac+=r.accuracy});
+  $('pendCoord').value=(la/sw).toFixed(7)+', '+(lo/sw).toFixed(7);toast(`Posição lida: ±${nf(ac/rs.length,0)} m (${rs.length} leituras). Toque em Salvar ponto`)};
+ const t=setTimeout(end,20000);id=navigator.geolocation.watchPosition(p=>{rs.push(p.coords);if(rs.length>=5){clearTimeout(t);end()}},err=>{clearTimeout(t);end();if(err.code===1)toast('Localização bloqueada. Libere nas configurações do navegador')},{enableHighAccuracy:true,maximumAge:0,timeout:20000})};
 function setMf(m){mfMode=m;$('modeCp').setAttribute('aria-pressed',m==='cp');$('modePer').setAttribute('aria-pressed',m==='per')}
 $('modeCp').onclick=()=>setMf('cp');$('modePer').onclick=()=>setMf('per');
 cv.addEventListener('click',e=>{const r=cv.getBoundingClientRect(),px=(e.clientX-r.left)*cv.width/r.width,py=(e.clientY-r.top)*cv.height/r.height;
