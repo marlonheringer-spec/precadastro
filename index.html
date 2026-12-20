@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pré-cadastro Territorial</title>
+<meta name="claude:search" content="Ferramenta de pré-cadastro e reconhecimento inicial de territórios de povos e comunidades tradicionais. A pessoa preenche a ficha da comunidade, desenha ou importa o perímetro (KML, GPX, GeoJSON ou coordenadas), digitaliza um mapa falado a partir da foto do croqui, confere erros de geometria e exporta para Google Earth, QGIS e KoboToolbox. Visual escuro em verde e âmbar, em etapas, com modo técnico e modo cidadão.">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1A120C">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pré-cadastro">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#1A120C;--surface:#241911;--surface-2:#2E2016;--fg:#F3E9DC;--muted:#BBA68F;--line:#4A3524;--accent:#E0A458;--accent-ink:#1E140B;--accent-soft:#3D2B19;--warn:#E3C15A;--warn-soft:#3B3218;--err:#DB6A4F;--err-soft:#3F1F16;--fd:'Space Grotesk','Segoe UI',sans-serif;--fb:'Inter','Segoe UI',sans-serif}
+:root[data-theme=light]{color-scheme:light;--bg:#F4ECE1;--surface:#FFFCF7;--surface-2:#F2E7D9;--fg:#2B1D12;--muted:#6F5946;--line:#DCC9B4;--accent:#9A5624;--accent-ink:#FFFFFF;--accent-soft:#F2DFC8;--warn:#8F6A0E;--warn-soft:#F5E8C4;--err:#A63A26;--err-soft:#F6DAD2}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:radial-gradient(ellipse 900px 600px at 86% 0%,rgba(224,164,88,.09),transparent 60%),var(--bg);background-attachment:fixed;color:var(--fg);font:15px/1.55 var(--fb);overflow-x:clip;padding:0 16px 120px}
+h1,h2,h3{font-family:var(--fd);text-wrap:balance;margin:0}
+a{color:var(--accent)}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.shell{max-width:980px;margin:0 auto}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:10px 18px;border-radius:10px;border:1px solid var(--line);background:var(--surface-2);cursor:pointer;font-weight:600;font-size:.9rem;text-decoration:none;color:var(--fg)}
+.btn:hover{border-color:var(--accent)}
+.btn.pri{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn.sm{min-height:36px;padding:6px 12px;font-size:.82rem}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap;padding:28px 0 18px}
+.brand .mark{display:flex;align-items:center;gap:10px}
+.brand h1{font-size:1.55rem;color:var(--accent)}
+.brand p{margin:4px 0 0;color:var(--muted);font-size:.92rem;max-width:56ch}
+.compass{width:34px;height:34px;flex:none}
+.mode{display:flex;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:999px;padding:4px;gap:2px}
+.mode button{border:0;background:none;color:var(--muted);padding:8px 15px;border-radius:999px;cursor:pointer;font-weight:600;font-size:.82rem;min-height:36px}
+.mode button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);box-shadow:0 0 14px color-mix(in srgb,var(--accent) 45%,transparent)}
+.about{background:rgba(255,255,255,.03);border:1px solid var(--line);color:var(--muted);font-size:.78rem;padding:7px 14px;border-radius:999px;cursor:pointer;margin-top:10px}
+.about:hover{border-color:var(--accent);color:var(--accent)}
+.pill{font-size:.76rem;font-weight:600;padding:6px 12px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+.pill.on{color:var(--accent);border-color:color-mix(in srgb,var(--accent) 50%,var(--line))}
+.pill.off{color:var(--warn);border-color:var(--warn)}
+.privacy{display:flex;gap:10px;align-items:flex-start;background:var(--accent-soft);border:1px solid color-mix(in srgb,var(--accent) 35%,var(--line));border-radius:12px;padding:12px 14px;font-size:.85rem;margin-bottom:18px}
+.privacy svg{flex:none;margin-top:2px;color:var(--accent)}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:18px;scrollbar-width:thin}
+.tabs button{flex:none;font-size:.72rem;font-weight:700;letter-spacing:.03em;text-transform:uppercase;color:var(--muted);padding:9px 14px;border-radius:999px;background:rgba(255,255,255,.03);border:1px solid var(--line);cursor:pointer;display:inline-flex;gap:7px;align-items:center;min-height:38px}
+.tabs button .n{width:20px;height:20px;border-radius:50%;display:inline-grid;place-items:center;background:var(--surface-2);font-size:.7rem}
+.tabs button[aria-selected=true]{background:color-mix(in srgb,var(--accent) 16%,var(--surface));color:var(--accent);border-color:color-mix(in srgb,var(--accent) 55%,var(--line));box-shadow:0 0 14px color-mix(in srgb,var(--accent) 22%,transparent)}
+.tabs button.done .n{background:var(--accent);color:var(--accent-ink)}
+body.cid .tec,body:not(.cid) .cid{display:none!important}
+</style>
+<div class="shell">
+  <header class="top">
+    <div class="brand">
+      <div class="mark">
+        <svg class="compass" viewBox="0 0 48 48" fill="none" aria-hidden="true"><circle cx="24" cy="24" r="21" stroke="var(--accent)" stroke-width="2.5"/><path d="M24 10v28M10 24h28" stroke="var(--accent)" stroke-width="1.4" opacity=".5"/><path d="M15 31l4-13 12-4-5 13z" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linejoin="round"/><circle cx="24" cy="24" r="2.4" fill="var(--accent)"/></svg>
+        <h1>Pré-cadastro Territorial</h1>
+      </div>
+      <p class="tec">Reconhecimento inicial de comunidades tradicionais: ficha, perímetro, mapa falado, checagem geométrica e exportação para Google Earth, QGIS e KoboToolbox.</p>
+      <p class="cid">Um primeiro registro da comunidade e do território, feito pela própria comunidade, para mostrar onde vocês vivem e o que precisam.</p>
+      <div class="row" style="margin-top:10px;gap:8px"><button class="about" id="aboutBtn" type="button" style="margin:0">Sobre este protótipo</button><span class="pill" id="netPill"></span><button class="about" id="installBtn" type="button" style="margin:0" hidden>Instalar no celular</button></div>
+    </div>
+    <div class="mode" role="group" aria-label="Modo de leitura">
+      <button id="mTec" type="button" aria-pressed="true">Modo Técnico</button>
+      <button id="mCid" type="button" aria-pressed="false">Modo Cidadão</button>
+    </div>
+  </header>
+
+  <div class="privacy">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><rect x="5" y="11" width="14" height="10" rx="2" stroke="currentColor" stroke-width="1.8"/><path d="M8 11V8a4 4 0 0 1 8 0v3" stroke="currentColor" stroke-width="1.8"/></svg>
+    <span>Tudo o que você preencher fica <b>só neste aparelho</b>. Nada é enviado para servidor. Para levar os dados a outro lugar, use a etapa <b>Exportar</b>.</span>
+  </div>
+
+  <nav class="tabs" role="tablist" id="tabs"></nav>
+</div>
+
+<style>
+.panel{max-width:980px;margin:0 auto;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:26px}
+.panel[hidden]{display:none}
+.panel h2{font-size:1.3rem;margin-bottom:4px}
+.lede{color:var(--muted);margin:0 0 20px;font-size:.93rem;max-width:70ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px}
+label.f{display:flex;flex-direction:column;gap:6px;font-size:.84rem;font-weight:600}
+label.f span.h{font-weight:400;color:var(--muted);font-size:.78rem}
+input[type=text],input[type=number],input[type=date],select,textarea{background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:16px;min-height:44px;width:100%}
+textarea{min-height:90px;resize:vertical;font-family:var(--fb)}
+textarea.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;min-height:150px}
+fieldset{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:16px 0 0}
+legend{font-family:var(--fd);font-weight:600;font-size:.95rem;padding:0 6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--surface-2);border-radius:999px;padding:8px 14px;font-size:.85rem;cursor:pointer;min-height:40px}
+.chip input{accent-color:var(--accent);width:16px;height:16px}
+.chip:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
+.consent{background:var(--warn-soft);border-color:color-mix(in srgb,var(--warn) 45%,var(--line))}
+.consent legend{color:var(--warn)}
+.next{display:flex;justify-content:flex-end;margin-top:22px}
+</style>
+<section class="panel" id="p-comunidade" role="tabpanel">
+  <h2>Ficha da comunidade</h2>
+  <p class="lede tec">Dados mínimos para o reconhecimento inicial. Os campos acompanham o tipo de informação que a Plataforma de Territórios Tradicionais (MPF) publica: identificação, segmento, usos, conflitos e demandas.</p>
+  <p class="lede cid">Conte quem é a comunidade, como vocês usam a terra e quais são os problemas. Não precisa preencher tudo de uma vez.</p>
+  <div class="grid">
+    <label class="f">Nome da comunidade *<input type="text" id="nome" autocomplete="off"></label>
+    <label class="f">Povo ou segmento *<select id="segmento"></select></label>
+    <label class="f" id="segOutroWrap" hidden>Qual?<input type="text" id="segmento_outro"></label>
+    <label class="f">Município *<input type="text" id="municipio"></label>
+    <label class="f">UF *<select id="uf"></select></label>
+    <label class="f">Famílias (aprox.)<input type="number" id="familias" min="0" inputmode="numeric"></label>
+    <label class="f">Associação ou organização<input type="text" id="associacao"></label>
+    <label class="f">Pessoa de referência<span class="h">Nome ou apelido. Evite CPF e documentos.</span><input type="text" id="referencia"></label>
+    <label class="f">Autodefinição / reconhecimento<select id="autodef"><option value="">—</option><option>Já se autodefine, sem certidão</option><option>Certidão emitida (ex.: Fundação Palmares)</option><option>Processo aberto em órgão público</option><option>Ainda em discussão na comunidade</option></select></label>
+  </div>
+  <fieldset><legend>Usos do território</legend><div class="chips" id="usos"></div></fieldset>
+  <fieldset><legend>Conflitos e pressões</legend><div class="chips" id="conflitos"></div>
+    <label class="f" style="margin-top:12px">Descreva os conflitos<textarea id="conflitos_desc"></textarea></label></fieldset>
+  <label class="f" style="margin-top:16px">Demandas da comunidade<textarea id="demandas"></textarea></label>
+  <fieldset class="consent"><legend>Consentimento da comunidade</legend>
+    <p class="tec" style="margin:0 0 10px;font-size:.85rem">Consulta livre, prévia e informada (Convenção 169 da OIT). Registre que a decisão de mapear foi coletiva antes de levantar qualquer dado.</p>
+    <p class="cid" style="margin:0 0 10px;font-size:.85rem">Antes de mapear, a comunidade precisa se reunir e concordar. O mapa é de vocês.</p>
+    <div class="grid">
+      <label class="chip"><input type="checkbox" id="consentimento">A comunidade reunida autorizou este mapeamento</label>
+      <label class="f">Data da reunião<input type="date" id="data_assembleia"></label>
+      <label class="f">Participantes<input type="number" id="participantes" min="0" inputmode="numeric"></label>
+    </div>
+  </fieldset>
+  <div class="next"><button class="btn pri" type="button" data-go="territorio">Próximo: território →</button></div>
+</section>
+
+<style>
+.ways{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px;margin-bottom:18px}
+.way{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:16px}
+.way h3{font-size:1rem;margin-bottom:6px}
+.way p{margin:0 0 12px;font-size:.84rem;color:var(--muted)}
+.drop{border:1.5px dashed var(--line);border-radius:12px;padding:16px;text-align:center;font-size:.85rem;color:var(--muted)}
+.drop.on{border-color:var(--accent);background:var(--accent-soft)}
+.mapwrap{position:relative;background:#140D08;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+:root[data-theme=light] .mapwrap{background:#EEE2D2}
+#map{display:block;width:100%;height:auto;aspect-ratio:16/10}
+.mapinfo{display:flex;flex-wrap:wrap;gap:10px 22px;padding:12px 16px;border-top:1px solid var(--line);font-size:.84rem}
+.mapinfo b{font-family:var(--fd);font-size:1.1rem;display:block}
+.mapinfo span{color:var(--muted);font-size:.76rem}
+.earth{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.msg{font-size:.85rem;margin:10px 0 0;padding:10px 12px;border-radius:10px;background:var(--surface-2);border:1px solid var(--line)}
+.msg.err{border-color:var(--err);background:var(--err-soft)}
+.msg.ok{border-color:var(--accent);background:var(--accent-soft)}
+details.howto{margin-top:16px;background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:12px 16px}
+details.howto summary{cursor:pointer;font-weight:600;font-family:var(--fd);min-height:28px}
+details.howto ol{margin:10px 0 0;padding-left:20px;font-size:.88rem}
+details.howto li{margin-bottom:6px}
+</style>
+<section class="panel" id="p-territorio" role="tabpanel" hidden>
+  <h2>Perímetro do território</h2>
+  <p class="lede tec">Quatro entradas possíveis. Todas viram o mesmo polígono, em SIRGAS 2000 (lat/long), com área e perímetro calculados em UTM no fuso do centro do território.</p>
+  <p class="lede cid">Escolha um jeito de mostrar o limite do território. Se vocês desenharam no papel, use a etapa “Mapa falado”.</p>
+<style>
+.gpsbox{display:flex;flex-direction:column;gap:10px}
+.gpsread{font-family:var(--fd);font-size:1.25rem;font-weight:700}
+.gpsread small{display:block;font-family:var(--fb);font-size:.78rem;font-weight:500;color:var(--muted)}
+.gpsbox .btn[disabled]{opacity:.45;cursor:not-allowed}
+</style>
+  <div class="ways">
+    <div class="way gpsbox">
+      <h3>1. Caminhar com GPS</h3>
+      <p class="tec">Caminhamento pelo limite com o GPS do aparelho. Cada vértice é a média de várias leituras com o aparelho parado. Funciona sem internet.</p>
+      <p class="cid">Andem pelo limite do território. Em cada canto, parem e toquem em “Marcar vértice aqui”. Não precisa de internet.</p>
+      <div class="msg" id="gpsStat">GPS desligado.</div>
+      <div class="row"><button class="btn pri" type="button" id="gpsOn">Ligar GPS</button><button class="btn" type="button" id="gpsMark" disabled>Marcar vértice aqui</button><button class="btn sm" type="button" id="gpsUndo">Desfazer último</button><a class="btn sm" href="#map">Ver no mapa ↓</a></div>
+      <label class="f">Leituras por vértice<select id="gpsN"><option value="1">1 (rápido)</option><option value="5" selected>5</option><option value="10">10</option><option value="30">30 (mais estável)</option></select></label>
+      <p class="note" style="margin:0">Céu aberto, longe de paredes e árvores densas. Mantenha a tela ligada durante o caminhamento.</p>
+    </div>
+    <div class="way gpsbox">
+      <h3>Mapa de fundo offline</h3>
+      <p class="tec">Imagem georreferenciada (JPG/PNG + world file .jgw/.pgw/.wld, ou KMZ com sobreposição). Fica guardada no aparelho e aparece sob o perímetro e a posição do GPS, sem internet.</p>
+      <p class="cid">Carregue em casa, com internet, a imagem da região da comunidade. Depois ela aparece no campo, mesmo sem sinal.</p>
+      <label class="f">Coordenadas do world file<select id="bmCrs"><option value="geo">Lat/long (SIRGAS 2000 ou WGS 84)</option></select></label>
+      <div class="row"><label class="btn pri">Carregar imagem<input type="file" id="bmIn" accept=".jpg,.jpeg,.png,.jgw,.pgw,.jpgw,.pngw,.wld,.kmz" multiple hidden></label><button class="btn sm" type="button" id="bmDel" hidden>Remover</button></div>
+      <div id="bmStat"></div>
+      <details class="howto" style="margin-top:0"><summary>Como preparar a imagem no QGIS</summary><ol>
+        <li>Carregue uma imagem livre da área: CBERS-4A (catálogo do INPE) ou Sentinel-2 (Copernicus).</li>
+        <li>Recorte só a região da comunidade, com uma margem. Imagens até uns 15 MB funcionam bem no celular.</li>
+        <li><i>Projeto → Importar/Exportar → Exportar mapa para imagem</i>, formato JPG, marcando <i>Adicionar informação de georreferência</i>. Saem dois arquivos: .jpg e .jgw.</li>
+        <li>Aqui, toque em “Carregar imagem” e selecione os dois arquivos juntos. Escolha acima o sistema de coordenadas usado no QGIS.</li>
+        <li>Também serve um KMZ com sobreposição de imagem (por exemplo, o pacote do mapa falado deste app).</li>
+      </ol></details>
+    </div>
+  </div>
+
+  <div class="ways">
+    <div class="way">
+      <h3>2. Localizar no Google Earth</h3>
+      <p>Digite o município, a comunidade ou uma coordenada e abra o lugar na imagem de satélite.</p>
+      <label class="f"><input type="text" id="busca" placeholder="Ex.: Araponga MG ou -20.66, -42.52"></label>
+      <div class="earth" id="buscaLinks"></div>
+    </div>
+    <div class="way">
+      <h3>3. Importar arquivo</h3>
+      <p>KML ou KMZ do Google Earth, GPX do GPS ou do celular, GeoJSON do QGIS/QField.</p>
+      <div class="drop" id="drop">Arraste aqui ou <label class="btn sm" style="display:inline-flex;margin-left:6px">escolher arquivo<input type="file" id="fileIn" accept=".kml,.kmz,.gpx,.geojson,.json" hidden></label></div>
+    </div>
+    <div class="way">
+      <h3>4. Digitar coordenadas</h3>
+      <p>Uma linha por vértice, na ordem do caminhamento. Aceita o formato do Google Earth e do Google Maps.</p>
+      <div class="row" style="margin-bottom:8px">
+        <select id="coordMode" style="width:auto"><option value="geo">Lat / Long</option><option value="utm">UTM (E N)</option></select>
+        <select id="utmZone" style="width:auto" hidden></select>
+      </div>
+      <textarea class="mono" id="coordTxt" placeholder="-20.6612, -42.5231&#10;20°39'45.1&quot;S 42°31'20.3&quot;O&#10;-20,6650; -42,5170"></textarea>
+      <div class="row" style="margin-top:8px"><button class="btn sm pri" type="button" id="coordBtn">Usar estas coordenadas</button><button class="btn sm" type="button" id="exBtn">Ver exemplo</button></div>
+    </div>
+  </div>
+  <div id="terrMsg"></div>
+
+  <div class="mapwrap">
+    <svg id="map" viewBox="0 0 800 500" role="img" aria-label="Pré-visualização do perímetro"></svg>
+    <div class="mapinfo" id="mapinfo"></div>
+  </div>
+  <div class="earth" id="polyLinks"></div>
+
+  <details class="howto">
+    <summary>Como desenhar o perímetro no Google Earth e trazer para cá</summary>
+    <ol>
+      <li><b>Google Earth Web</b> (navegador): abra earth.google.com, crie um <i>Projeto</i> → <i>Novo recurso</i> → <i>Desenhar linha ou forma</i> e contorne o território clicando vértice a vértice.</li>
+      <li>Nos três pontinhos do projeto, escolha <i>Exportar como arquivo KML</i>.</li>
+      <li><b>Google Earth Pro</b> (computador): use <i>Adicionar → Polígono</i>, desenhe e salve com botão direito → <i>Salvar lugar como</i> (.kml ou .kmz).</li>
+      <li>Traga o arquivo para cá em “Importar arquivo”. Se houver só marcadores, eles viram vértices na ordem do arquivo.</li>
+      <li>Para conferir só alguns pontos, clique com o botão direito no Google Earth, copie a coordenada e cole em “Digitar coordenadas”.</li>
+    </ol>
+  </details>
+  <div class="next"><button class="btn pri" type="button" data-go="checagem">Próximo: checagem →</button></div>
+</section>
+
+<style>
+.mf{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+@media(min-width:900px){.mf{grid-template-columns:minmax(0,1fr) 300px}}
+.canvasWrap{background:var(--surface-2);border:1px solid var(--line);border-radius:14px;overflow:hidden;position:relative;min-height:220px;display:grid;place-items:center}
+#mfCanvas{display:block;width:100%;height:auto;cursor:crosshair;touch-action:manipulation}
+.mfSide{display:flex;flex-direction:column;gap:12px}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{flex:1;border:0;background:var(--surface-2);padding:10px;cursor:pointer;font-weight:600;font-size:.82rem;min-height:44px;color:var(--muted)}
+.seg button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink)}
+.cpList{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;font-size:.82rem}
+.cpList li{display:flex;justify-content:space-between;gap:8px;align-items:center;background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+.cpList button{background:none;border:0;color:var(--err);cursor:pointer;font-size:1rem;min-width:32px;min-height:32px}
+.pend{background:var(--accent-soft);border:1px solid var(--accent);border-radius:10px;padding:10px}
+.steps{counter-reset:s;list-style:none;padding:0;margin:0 0 18px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:10px}
+.steps li{counter-increment:s;background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:12px 14px 12px 46px;position:relative;font-size:.84rem}
+.steps li::before{content:counter(s);position:absolute;left:12px;top:12px;width:24px;height:24px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-weight:700;font-size:.76rem}
+</style>
+<section class="panel" id="p-mapafalado" role="tabpanel" hidden>
+  <h2>Mapa falado</h2>
+  <p class="lede tec">Georreferenciamento do croqui da oficina por transformação afim (mínimos quadrados) a partir de pontos de controle com coordenadas conhecidas. O resultado é aproximado e serve para o reconhecimento inicial, não para peça técnica.</p>
+  <p class="lede cid">Tire uma foto do mapa que a comunidade desenhou. Depois marque no desenho alguns lugares que vocês sabem onde ficam de verdade (a igreja, a ponte, a escola) e contorne o território.</p>
+  <ol class="steps">
+    <li>Fotografe o croqui de cima, com boa luz, e carregue a foto.</li>
+    <li>Marque pelo menos 3 pontos de controle bem espalhados e informe a coordenada de cada um (do GPS do celular ou do Google Earth).</li>
+    <li>Troque para “Perímetro” e clique no contorno do território, na ordem.</li>
+    <li>Gere o pacote para o Google Earth e confira o desenho sobre a imagem de satélite.</li>
+  </ol>
+  <div class="mf">
+    <div class="canvasWrap" id="cw">
+      <label class="btn pri" id="photoBtn">Carregar foto do croqui<input type="file" id="photoIn" accept="image/*" hidden></label>
+      <canvas id="mfCanvas" hidden></canvas>
+    </div>
+    <div class="mfSide">
+      <div class="seg" role="group" aria-label="O que marcar">
+        <button type="button" id="modeCp" aria-pressed="true">Pontos de controle</button>
+        <button type="button" id="modePer" aria-pressed="false">Perímetro</button>
+      </div>
+      <div class="pend" id="pend" hidden>
+        <label class="f">Coordenada do ponto <span id="pendN"></span><span class="h">Lat, long ou formato do Google Earth</span><input type="text" id="pendCoord" placeholder="-20.6612, -42.5231"></label>
+        <div class="row" style="margin-top:8px"><button class="btn sm pri" type="button" id="pendOk">Salvar ponto</button><button class="btn sm" type="button" id="pendNo">Cancelar</button></div>
+      </div>
+      <div><b style="font-size:.85rem">Pontos de controle</b><ul class="cpList" id="cpList"></ul></div>
+      <div style="font-size:.84rem" id="perInfo"></div>
+      <div class="row"><button class="btn sm" type="button" id="mfUndo">Desfazer</button><button class="btn sm" type="button" id="mfClear">Limpar marcações</button></div>
+      <div id="mfRes"></div>
+      <button class="btn pri" type="button" id="mfUse">Usar como perímetro</button>
+      <button class="btn" type="button" id="mfKmz">Pacote para o Google Earth (.zip)</button>
+    </div>
+  </div>
+</section>
+
+<style>
+.checks{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.checks li{display:flex;gap:12px;align-items:flex-start;background:var(--surface-2);border:1px solid var(--line);border-left-width:4px;border-radius:10px;padding:12px 14px;font-size:.9rem}
+.checks li.ok{border-left-color:var(--accent)}
+.checks li.warn{border-left-color:var(--warn)}
+.checks li.err{border-left-color:var(--err)}
+.checks .ic{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:.75rem}
+.checks .ok .ic{background:var(--accent-soft);color:var(--accent)}
+.checks .warn .ic{background:var(--warn-soft);color:var(--warn)}
+.checks .err .ic{background:var(--err-soft);color:var(--err)}
+.score{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.score div{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:12px 16px;flex:1 1 120px}
+.score b{font-family:var(--fd);font-size:1.6rem;display:block}
+.score span{font-size:.78rem;color:var(--muted)}
+</style>
+<section class="panel" id="p-checagem" role="tabpanel" hidden>
+  <h2>Checagem antes do envio</h2>
+  <p class="lede tec">Validação topológica e de consistência do polígono e da ficha: fechamento, vértices repetidos, autointerseção, segmentos curtos, ângulos agudos, área coerente, limites do Brasil e compatibilidade do método com a finalidade.</p>
+  <p class="lede cid">O aplicativo confere se o desenho do território tem algum erro que faria o cadastro voltar. Verde está certo, âmbar merece atenção, vermelho precisa corrigir.</p>
+  <div class="score" id="score"></div>
+  <ul class="checks" id="checks"></ul>
+  <div class="next"><button class="btn pri" type="button" data-go="precisao">Próximo: precisão →</button></div>
+</section>
+
+<style>
+.ptab{width:100%;border-collapse:collapse;font-size:.86rem}
+.ptab th,.ptab td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.ptab th{font-size:.74rem;text-transform:uppercase;letter-spacing:.03em;color:var(--muted)}
+.ptab tr.sel td{background:var(--accent-soft)}
+.tag{display:inline-block;font-size:.72rem;font-weight:700;padding:3px 8px;border-radius:6px;white-space:nowrap}
+.tag.ok{background:var(--accent-soft);color:var(--accent)}
+.tag.warn{background:var(--warn-soft);color:var(--warn)}
+.tag.err{background:var(--err-soft);color:var(--err)}
+.verdict{margin:16px 0;padding:16px;border-radius:12px;border:1px solid var(--line);background:var(--surface-2)}
+.verdict h3{font-size:1.05rem;margin-bottom:6px}
+.note{font-size:.78rem;color:var(--muted);font-style:italic;margin-top:10px}
+.scroll{overflow-x:auto}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--muted);font-size:.78rem}}
+</style>
+<section class="panel" id="p-precisao" role="tabpanel" hidden>
+  <h2>Protocolo de precisão</h2>
+  <p class="lede tec">Separa mapeamento participativo de georreferenciamento certificado. Informe como os pontos foram coletados e para que o mapa vai servir.</p>
+  <p class="lede cid">Um mapa feito pela comunidade com o celular vale muito para mostrar o território. Para virar título no cartório, o INCRA exige medição feita por um profissional com equipamento de precisão.</p>
+  <div class="grid">
+    <label class="f">Como os pontos foram coletados<select id="metodo"></select></label>
+    <label class="f">Para que o mapa vai servir<select id="finalidade"></select></label>
+  </div>
+  <div class="verdict" id="verdict"></div>
+  <div class="scroll"><table class="ptab stack" id="ptab"><thead><tr><th>Método</th><th>Precisão típica</th><th>Registro participativo</th><th>Subsídio a estudo técnico</th><th>Certificação SIGEF</th></tr></thead><tbody></tbody></table></div>
+  <p class="note">Precisões típicas de referência, que variam com o equipamento, o céu aberto, o tempo de rastreio e o processamento. A certificação no SIGEF segue a Norma Técnica para Georreferenciamento de Imóveis Rurais do INCRA (3ª ed.), que fixa precisão posicional de 0,50 m para vértices de limites artificiais, 3,00 m para naturais e 7,50 m para inacessíveis, com profissional habilitado e ART. Confirme a norma vigente.</p>
+  <details class="howto">
+    <summary>Melhorar a precisão com o PPP do IBGE (gratuito)</summary>
+    <ol>
+      <li>Use um receptor GNSS que grave dados brutos (RINEX). Celular comum, em geral, não serve para PPP.</li>
+      <li>Rastreie cada ponto parado, com antena estável e céu aberto. Quanto mais tempo, melhor; receptores de uma frequência (L1) pedem rastreios longos.</li>
+      <li>Envie o arquivo RINEX ao serviço IBGE-PPP (página do IBGE, Geodésia → PPP). O resultado volta por e-mail, em SIRGAS 2000, com a precisão estimada.</li>
+      <li>Use as coordenadas processadas como pontos de controle do mapa falado ou como vértices principais do perímetro.</li>
+      <li>Registre o método, o equipamento e o tempo de rastreio na exportação. Isso evita confusão quando o caso chegar ao INCRA.</li>
+    </ol>
+  </details>
+  <div class="next"><button class="btn pri" type="button" data-go="exportar">Próximo: exportar →</button></div>
+</section>
+
+<style>
+.exgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:12px}
+.ex{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.ex h3{font-size:1rem}
+.ex p{margin:0;font-size:.84rem;color:var(--muted);flex:1}
+.summary{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:16px;font-size:.88rem}
+.summary dl{display:grid;grid-template-columns:minmax(0,10em) minmax(0,1fr);gap:4px 14px;margin:0}
+.summary dt{color:var(--muted)}
+.summary dd{margin:0}
+#out{width:100%;margin-top:14px}
+.toast{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:.86rem;z-index:30;max-width:90vw;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.on{opacity:1}
+</style>
+<section class="panel" id="p-exportar" role="tabpanel" hidden>
+  <h2>Exportar e kit de campo</h2>
+  <p class="lede tec">Saídas em formatos abertos. O formato aceito pela Plataforma de Territórios Tradicionais deve ser confirmado com a 6ª CCR/MPF (6ccr-plataformaterritorios@mpf.mp.br).</p>
+  <p class="lede cid">Leve o registro para o Google Earth, para a associação ou para o Ministério Público Federal.</p>
+  <div class="summary" id="summary"></div>
+  <div class="exgrid">
+    <div class="ex"><h3>Google Earth (KML)</h3><p>Perímetro com estilo pronto e a ficha anexada. No Google Earth Pro também dá para colar o texto copiado direto em “Lugares”.</p><div class="row"><button class="btn sm pri" data-ex="kml">Baixar (.zip)</button><button class="btn sm" data-cp="kml">Copiar KML</button></div></div>
+    <div class="ex"><h3>QGIS / QField (GeoJSON)</h3><p>Polígono em SIRGAS 2000 (lat/long) com todos os campos da ficha como atributos.</p><div class="row"><button class="btn sm pri" data-ex="geojson">Baixar (.json)</button><button class="btn sm" data-cp="geojson">Copiar</button></div></div>
+    <div class="ex"><h3>Formulário offline (Kobo / ODK)</h3><p>XLSForm com os mesmos campos, perímetro por caminhamento e lugares importantes com nível de sigilo. Importe no KoboToolbox e use no KoboCollect sem sinal.</p><div class="row"><button class="btn sm pri" data-ex="xlsform">Baixar (.xlsx)</button></div></div>
+    <div class="ex"><h3>Ficha de pré-cadastro</h3><p>Resumo em texto para ofício, e-mail ou impressão.</p><div class="row"><button class="btn sm pri" data-ex="ficha">Baixar (.txt)</button><button class="btn sm" data-cp="ficha">Copiar</button></div></div>
+    <div class="ex"><h3>Termo de anuência</h3><p>Modelo de ata da reunião que autorizou o mapeamento, para a comunidade assinar.</p><div class="row"><button class="btn sm pri" data-ex="termo">Baixar (.txt)</button><button class="btn sm" data-cp="termo">Copiar</button></div></div>
+    <div class="ex"><h3>Próximos passos</h3><p>Cadastro na Plataforma de Territórios Tradicionais e orientação passo a passo da regularização.</p><div class="row"><a class="btn sm" href="https://territoriostradicionais.mpf.mp.br/" target="_blank" rel="noopener">Abrir a PTT</a><a class="btn sm" href="https://claude.ai/artifact/6dYg4woTRMdhBFuzaEiaKB" target="_blank" rel="noopener">Bússola Fundiária</a></div></div>
+  </div>
+  <textarea class="mono" id="out" hidden readonly aria-label="Texto para copiar"></textarea>
+  <div class="row" style="margin-top:18px"><button class="btn" type="button" id="resetAll">Apagar tudo deste aparelho</button></div>
+</section>
+
+<style>
+.disc{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--surface);border-top:1px solid var(--line);padding:10px 16px}
+.disc div{max-width:980px;margin:0 auto;display:flex;gap:10px;font-size:.78rem;color:var(--muted)}
+.disc svg{flex:none;color:var(--warn);margin-top:2px}
+.overlay{position:fixed;inset:0;background:rgba(20,12,6,.65);display:flex;justify-content:center;align-items:flex-start;padding:40px 16px;z-index:20;overflow-y:auto}
+.overlay[hidden]{display:none}
+.overlay .pan{background:var(--surface);border:1px solid var(--line);border-radius:16px;max-width:640px;width:100%;padding:26px}
+.overlay h3{color:var(--accent);font-size:.98rem;margin:18px 0 6px}
+.overlay ul{padding-left:20px;margin:0;font-size:.9rem}
+.overlay p{font-size:.9rem}
+.x{float:right;background:none;border:0;color:var(--muted);font-size:1.4rem;cursor:pointer;min-width:44px;min-height:44px}
+</style>
+<div class="disc"><div><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M12 9v4m0 4h.01M10.29 3.86L1.82 18A2 2 0 0 0 3.54 21h16.92a2 2 0 0 0 1.72-3L13.71 3.86a2 2 0 0 0-3.42 0z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>Pré-cadastro é registro inicial e autodeclarado. Não é título, não reconhece domínio ou posse e não substitui os processos no INCRA, FUNAI, órgão estadual ou cartório.</span></div></div>
+
+<div class="overlay" id="aboutOv" hidden><div class="pan">
+  <button class="x" id="aboutX" type="button" aria-label="Fechar">×</button>
+  <h2>Sobre este protótipo</h2>
+  <p>Protótipo complementar à Bússola Fundiária, produto técnico do mestrado profissional sobre regularização fundiária de territórios protegidos. Cobre a fase anterior ao cadastro: ajudar a comunidade a mapear o próprio território.</p>
+  <h3>O que ele faz</h3>
+  <ul><li>Ficha de identificação da comunidade, com usos, conflitos, demandas e registro do consentimento.</li><li>Perímetro por arquivo (KML/KMZ, GPX, GeoJSON), por coordenadas ou por mapa falado.</li><li>Caminhamento com o GPS do aparelho, com média de leituras por vértice.</li><li>Mapa de fundo offline carregado pelo usuário e guardado no aparelho.</li><li>Apoio do Google Earth por links, importação e pacote KML de sobreposição do croqui.</li><li>Checagem topológica e protocolo de precisão.</li><li>Exportação para Google Earth, QGIS/QField e KoboToolbox/ODK.</li></ul>
+  <h3>O que ele nunca faz</h3>
+  <ul><li>Não envia dados para servidor nem para o MPF: a comunidade decide o que entregar.</li><li>Não reconhece território, posse ou propriedade.</li><li>Não substitui levantamento georreferenciado com ART.</li></ul>
+  <h3>Limites técnicos</h3>
+  <p>Depois de aberto uma vez com internet, o app funciona sem sinal. No Android (Chrome), use “Instalar no celular” ou o menu ⋮ → <i>Instalar app</i>. No iPhone (Safari), use Compartilhar → <i>Adicionar à Tela de Início</i>. O mapa de fundo é a imagem que você carregar: o app não baixa imagens do Google ou da Esri, cujos termos não permitem uso offline. A foto do croqui do mapa falado não é guardada: se o app fechar, carregue a foto de novo (as marcações ficam salvas). Os dados ficam no aparelho: faça backup exportando ao fim de cada dia de campo.</p>
+</div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const TABS=[['comunidade','Comunidade'],['territorio','Território'],['mapafalado','Mapa falado'],['checagem','Checagem'],['precisao','Precisão'],['exportar','Exportar']];
+const SEG=['Quilombola','Indígena','Geraizeiro','Vazanteiro','Apanhadores de flores sempre-vivas','Pescadores artesanais','Ribeirinho','Extrativista','Fundo e fecho de pasto','Caiçara','Pantaneiro','Retireiro do Araguaia','Quebradeiras de coco babaçu','Povos de terreiro','Cigano','Faxinalense','Outro'];
+const UF='AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO'.split(' ');
+const USOS=['Moradia','Roça e lavoura','Criação de animais','Extrativismo e coleta','Pesca','Fontes e cursos d’água','Lugares sagrados e festas','Cemitério','Caminhos e trilhas','Mata e áreas de uso comum'];
+const CONF=['Grilagem ou cercamento','Mineração','Monocultura ou eucalipto','Unidade de Conservação sobreposta','Barragem ou obra','Ameaças ou violência','Restrição de acesso à água','Especulação imobiliária','Outro'];
+const MET=[
+ ['celular','GPS do celular','3 a 10 m','ok','warn','err'],
+ ['navegacao','GPS de navegação (Garmin etc.)','3 a 5 m','ok','ok','err'],
+ ['earth','Desenho sobre imagem (Google Earth)','5 a 20 m, conforme a imagem','ok','warn','err'],
+ ['mapafalado','Mapa falado georreferenciado','dezenas de metros','ok','warn','err'],
+ ['l1ppp','GNSS L1 com pós-processamento (PPP IBGE)','0,5 a 1 m','ok','ok','warn'],
+ ['geodesico','GNSS L1/L2 (PPP ou RTK) ou estação total','centímetros','ok','ok','ok']];
+const FIN=[['participativo','Registro participativo (PTT, autodeclaração)'],['subsidio','Subsídio a estudo técnico (RTID, RCID, estudo fundiário)'],['sigef','Certificação SIGEF / titulação']];
+const TAGTXT={ok:'Adequado',warn:'Com ressalvas',err:'Não serve'};
+const FIELDS=['nome','segmento','segmento_outro','municipio','uf','familias','associacao','referencia','autodef','conflitos_desc','demandas','consentimento','data_assembleia','participantes','metodo','finalidade'];
+const KEY='precadastro.v1';
+let S={f:{},usos:[],conf:[],pts:[],src:'',openGap:0,cps:[],per:[],tab:'comunidade',cid:false,coordMode:'geo',zone:23};
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)S=Object.assign(S,s)}catch(e){}
+const hot=window.claude?.hot;
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+hot?.snapshot?.(()=>S);
+let toastT;function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),3200)}
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+
+/* ---------- geodésia: UTM SIRGAS 2000 (GRS80), sempre com falso norte sul ---------- */
+const A=6378137,F=1/298.257222101,E2=F*(2-F),EP2=E2/(1-E2),K0=.9996,R=Math.PI/180;
+const zoneOf=lon=>Math.min(60,Math.max(1,Math.floor((lon+180)/6)+1));
+function toUTM(lon,lat,z){const p=lat*R,l0=((z-1)*6-180+3)*R,s=Math.sin(p),c=Math.cos(p),t=Math.tan(p);
+ const N=A/Math.sqrt(1-E2*s*s),T=t*t,C=EP2*c*c,Aa=c*(lon*R-l0),e4=E2*E2,e6=e4*E2;
+ const M=A*((1-E2/4-3*e4/64-5*e6/256)*p-(3*E2/8+3*e4/32+45*e6/1024)*Math.sin(2*p)+(15*e4/256+45*e6/1024)*Math.sin(4*p)-(35*e6/3072)*Math.sin(6*p));
+ const x=K0*N*(Aa+(1-T+C)*Aa**3/6+(5-18*T+T*T+72*C-58*EP2)*Aa**5/120)+5e5;
+ const y=K0*(M+N*t*(Aa*Aa/2+(5-T+9*C+4*C*C)*Aa**4/24+(61-58*T+T*T+600*C-330*EP2)*Aa**6/720))+1e7;
+ return[x,y]}
+function fromUTM(x,y,z){x-=5e5;y-=1e7;const l0=((z-1)*6-180+3)*R,e4=E2*E2,e6=e4*E2;
+ const mu=y/K0/(A*(1-E2/4-3*e4/64-5*e6/256)),e1=(1-Math.sqrt(1-E2))/(1+Math.sqrt(1-E2));
+ const p1=mu+(3*e1/2-27*e1**3/32)*Math.sin(2*mu)+(21*e1*e1/16-55*e1**4/32)*Math.sin(4*mu)+(151*e1**3/96)*Math.sin(6*mu)+(1097*e1**4/512)*Math.sin(8*mu);
+ const s=Math.sin(p1),c=Math.cos(p1),t=Math.tan(p1),N1=A/Math.sqrt(1-E2*s*s),T1=t*t,C1=EP2*c*c,R1=A*(1-E2)/Math.pow(1-E2*s*s,1.5),D=x/(N1*K0);
+ const lat=p1-(N1*t/R1)*(D*D/2-(5+3*T1+10*C1-4*C1*C1-9*EP2)*D**4/24+(61+90*T1+298*C1+45*T1*T1-252*EP2-3*C1*C1)*D**6/720);
+ const lon=l0+(D-(1+2*T1+C1)*D**3/6+(5-2*C1+28*T1-3*C1*C1+8*EP2+24*T1*T1)*D**5/120)/c;
+ return[lon/R,lat/R]}
+function proj(pts){if(!pts.length)return{z:23,xy:[]};const cl=pts.reduce((a,p)=>a+p[0],0)/pts.length,z=zoneOf(cl);return{z,xy:pts.map(p=>toUTM(p[0],p[1],z))}}
+function areaPerim(xy){let a=0,per=0;for(let i=0;i<xy.length;i++){const p=xy[i],q=xy[(i+1)%xy.length];a+=p[0]*q[1]-q[0]*p[1];per+=Math.hypot(q[0]-p[0],q[1]-p[1])}return{a:Math.abs(a)/2,signed:a/2,per}}
+function segX(p1,p2,p3,p4){const d=(p4[1]-p3[1])*(p2[0]-p1[0])-(p4[0]-p3[0])*(p2[1]-p1[1]);if(Math.abs(d)<1e-12)return null;
+ const ua=((p4[0]-p3[0])*(p1[1]-p3[1])-(p4[1]-p3[1])*(p1[0]-p3[0]))/d,ub=((p2[0]-p1[0])*(p1[1]-p3[1])-(p2[1]-p1[1])*(p1[0]-p3[0]))/d;
+ return(ua>1e-9&&ua<1-1e-9&&ub>1e-9&&ub<1-1e-9)?[p1[0]+ua*(p2[0]-p1[0]),p1[1]+ua*(p2[1]-p1[1])]:null}
+function selfX(xy){const n=xy.length,out=[];if(n<4)return out;for(let i=0;i<n;i++)for(let j=i+2;j<n;j++){if(i===0&&j===n-1)continue;const x=segX(xy[i],xy[(i+1)%n],xy[j],xy[(j+1)%n]);if(x){out.push(x);if(out.length>50)return out}}return out}
+const nf=(v,d=2)=>v.toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
+
+/* ---------- leitura de coordenadas ---------- */
+function dms(str){const re=/(\d{1,3})\s*[°º]\s*(\d{1,2}(?:[.,]\d+)?)\s*['′’]\s*(?:(\d{1,2}(?:[.,]\d+)?)\s*(?:["″”]|'')\s*)?([NSLOEW])/gi;const r=[];let m;
+ while((m=re.exec(str))){let v=+m[1]+parseFloat(m[2].replace(',','.'))/60+(m[3]?parseFloat(m[3].replace(',','.'))/3600:0);const h=m[4].toUpperCase();if(h==='S'||h==='O'||h==='W')v=-v;r.push({v,lat:h==='N'||h==='S'})}
+ if(r.length!==2)return null;const la=r.find(x=>x.lat),lo=r.find(x=>!x.lat);return la&&lo?[lo.v,la.v]:null}
+function nums(line){let t=line.trim();if(!t)return null;let parts;
+ if(/[;\t]/.test(t))parts=t.split(/[;\t]+/).map(s=>s.trim().replace(',','.'));
+ else if(/^\S*\s*-?\d+\.\d+\s*,\s*-?\d+\.\d+/.test(t)||(t.match(/,/g)||[]).length===1&&/\./.test(t))parts=t.split(',').map(s=>s.trim());
+ else parts=t.split(/\s+/).map(s=>s.replace(',','.'));
+ parts=parts.filter(Boolean);if(parts.length>=3&&isNaN(+parts[0]))parts=parts.slice(1);
+ const v=parts.slice(0,2).map(Number);return v.length===2&&v.every(Number.isFinite)?v:null}
+function parseGeo(line){const d=dms(line);if(d)return d;const v=nums(line);if(!v)return null;let[lat,lon]=v;
+ if(lat<-40&&lon>-40){[lat,lon]=[lon,lat]}return(Math.abs(lat)<=90&&Math.abs(lon)<=180)?[lon,lat]:null}
+
+/* ---------- abas e modo ---------- */
+function renderTabs(){$('tabs').innerHTML=TABS.map(([id,l],i)=>`<button type="button" role="tab" id="t-${id}" aria-selected="${S.tab===id}" class="${doneTab(id)?'done':''}" data-tab="${id}"><span class="n">${i+1}</span>${l}</button>`).join('')}
+function doneTab(id){if(id==='comunidade')return!!(S.f.nome&&S.f.segmento&&S.f.municipio&&S.f.uf);if(id==='territorio')return S.pts.length>=3;if(id==='mapafalado')return S.cps.length>=3&&S.per.length>=3;if(id==='checagem')return S.pts.length>=3&&!checks().some(c=>c.s==='err');if(id==='precisao')return!!(S.f.metodo&&S.f.finalidade);return false}
+function go(id){S.tab=id;TABS.forEach(([t])=>$('p-'+t).hidden=t!==id);renderTabs();if(id==='checagem')renderChecks();if(id==='precisao')renderPrec();if(id==='exportar')renderSummary();if(id==='mapafalado')drawCanvas();if(id==='territorio')drawMap();persist();window.scrollTo({top:0,behavior:'smooth'})}
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b)go(b.dataset.tab)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(b.dataset.go)});
+function setMode(c){S.cid=c;document.body.classList.toggle('cid',c);$('mTec').setAttribute('aria-pressed',!c);$('mCid').setAttribute('aria-pressed',c);persist()}
+$('mTec').onclick=()=>setMode(false);$('mCid').onclick=()=>setMode(true);
+$('aboutBtn').onclick=()=>$('aboutOv').hidden=false;$('aboutX').onclick=()=>$('aboutOv').hidden=true;$('aboutOv').onclick=e=>{if(e.target.id==='aboutOv')e.target.hidden=true};
+
+/* ---------- ficha ---------- */
+$('segmento').innerHTML='<option value="">—</option>'+SEG.map(s=>`<option>${s}</option>`).join('');
+$('uf').innerHTML='<option value="">—</option>'+UF.map(s=>`<option>${s}</option>`).join('');
+$('metodo').innerHTML='<option value="">—</option>'+MET.map(m=>`<option value="${m[0]}">${m[1]}</option>`).join('');
+$('finalidade').innerHTML='<option value="">—</option>'+FIN.map(m=>`<option value="${m[0]}">${m[1]}</option>`).join('');
+const chips=(el,arr,key)=>{$(el).innerHTML=arr.map((t,i)=>`<label class="chip"><input type="checkbox" data-k="${key}" value="${esc(t)}" id="${key}_${i}">${t}</label>`).join('')};
+chips('usos',USOS,'usos');chips('conflitos',CONF,'conf');
+function fillForm(){FIELDS.forEach(k=>{const e=$(k);if(!e)return;if(e.type==='checkbox')e.checked=!!S.f[k];else e.value=S.f[k]??''});
+ document.querySelectorAll('input[data-k]').forEach(e=>e.checked=S[e.dataset.k].includes(e.value));$('segOutroWrap').hidden=S.f.segmento!=='Outro'}
+document.addEventListener('input',e=>{const t=e.target;if(t.dataset.k){S[t.dataset.k]=[...document.querySelectorAll(`input[data-k="${t.dataset.k}"]:checked`)].map(x=>x.value)}
+ else if(FIELDS.includes(t.id)){S.f[t.id]=t.type==='checkbox'?t.checked:t.value;if(t.id==='segmento')$('segOutroWrap').hidden=t.value!=='Outro';if(t.id==='metodo'||t.id==='finalidade')renderPrec()}else return;persist();renderTabs()});
+document.addEventListener('change',e=>{if(e.target.tagName==='SELECT'&&FIELDS.includes(e.target.id))e.target.dispatchEvent(new Event('input',{bubbles:true}))});
+
+/* ---------- Google Earth ---------- */
+const earthAt=(lat,lon,d=1500)=>`https://earth.google.com/web/@${lat.toFixed(6)},${lon.toFixed(6)},0a,${d}d,35y,0h,0t,0r`;
+const mapsAt=(lat,lon)=>`https://www.google.com/maps/@?api=1&map_action=map&center=${lat.toFixed(6)},${lon.toFixed(6)}&zoom=16&basemap=satellite`;
+const lnk=(h,t)=>`<a class="btn sm" href="${h}" target="_blank" rel="noopener">${t} ↗</a>`;
+function buscaLinks(){const q=$('busca').value.trim();if(!q){$('buscaLinks').innerHTML='';return}const g=parseGeo(q);
+ $('buscaLinks').innerHTML=g?lnk(earthAt(g[1],g[0]),'Google Earth')+lnk(mapsAt(g[1],g[0]),'Google Maps satélite'):lnk('https://earth.google.com/web/search/'+encodeURIComponent(q),'Google Earth')+lnk('https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q),'Google Maps')}
+$('busca').addEventListener('input',buscaLinks);
+
+/* ---------- entrada do perímetro ---------- */
+function setPts(pts,src,gap=0){const c=pts.filter((p,i)=>i===0||Math.abs(p[0]-pts[i-1][0])>1e-9||Math.abs(p[1]-pts[i-1][1])>1e-9);
+ if(c.length>1&&Math.abs(c[0][0]-c.at(-1)[0])<1e-9&&Math.abs(c[0][1]-c.at(-1)[1])<1e-9)c.pop();
+ S.pts=c.map(p=>[+p[0].toFixed(8),+p[1].toFixed(8)]);S.src=src;S.openGap=gap;S.rawN=pts.length;persist();drawMap();renderTabs()}
+function msg(html,cls=''){$('terrMsg').innerHTML=`<p class="msg ${cls}">${html}</p>`}
+for(let z=18;z<=25;z++)$('utmZone').insertAdjacentHTML('beforeend',`<option value="${z}">Fuso ${z}S</option>`);
+$('coordMode').onchange=e=>{S.coordMode=e.target.value;$('utmZone').hidden=S.coordMode!=='utm';persist()};
+$('utmZone').onchange=e=>{S.zone=+e.target.value;persist()};
+$('coordBtn').onclick=()=>{const lines=$('coordTxt').value.split(/\n/).filter(l=>l.trim());const pts=[],bad=[];
+ lines.forEach((l,i)=>{if(S.coordMode==='utm'){const v=nums(l);if(v&&v[0]>1e5&&v[0]<9e5&&v[1]>1e6)pts.push(fromUTM(v[0],v[1],S.zone));else bad.push(i+1)}else{const g=parseGeo(l);g?pts.push(g):bad.push(i+1)}});
+ if(pts.length<3){msg(`Foram lidos ${pts.length} vértices válidos. São necessários pelo menos 3.${bad.length?' Linhas não lidas: '+bad.join(', ')+'.':''}`,'err');return}
+ setPts(pts,'coordenadas digitadas');msg(`${pts.length} vértices lidos.${bad.length?' Linhas ignoradas: '+bad.join(', ')+'.':''}`,bad.length?'':'ok')};
+$('exBtn').onclick=()=>{$('coordMode').value='geo';S.coordMode='geo';$('utmZone').hidden=true;
+ $('coordTxt').value='-20.6602, -42.5268\n-20.6571, -42.5179\n20°39\'41.2"S 42°30\'38.9"O\n-20,6690; -42,5098\n-20.6735, -42.5163\n-20.6718, -42.5262\n-20.6655, -42.5301';
+ $('coordBtn').click();toast('Exemplo fictício carregado: substitua pelos pontos da comunidade')};
+async function lib(src,glob){if(window[glob])return window[glob];await new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)});return window[glob]}
+const JSZIP='https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js',XLSXJS='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+function kmlCoords(t){return t.trim().split(/\s+/).map(s=>s.split(',').map(Number)).filter(a=>a.length>=2&&a.every(Number.isFinite)).map(a=>[a[0],a[1]])}
+function fromKML(txt){const d=new DOMParser().parseFromString(txt,'text/xml');const g=n=>[...d.getElementsByTagNameNS('*',n)];
+ const poly=g('Polygon')[0];if(poly){const ob=poly.getElementsByTagNameNS('*','outerBoundaryIs')[0]||poly;const c=ob.getElementsByTagNameNS('*','coordinates')[0];if(c)return{pts:kmlCoords(c.textContent),kind:'polígono'}}
+ const ls=g('LineString')[0];if(ls){const c=ls.getElementsByTagNameNS('*','coordinates')[0];if(c)return{pts:kmlCoords(c.textContent),kind:'linha'}}
+ const pts=g('Point').map(p=>kmlCoords(p.getElementsByTagNameNS('*','coordinates')[0]?.textContent||'')[0]).filter(Boolean);return{pts,kind:'marcadores'}}
+function fromGPX(txt){const d=new DOMParser().parseFromString(txt,'text/xml');for(const t of['trkpt','rtept','wpt']){const p=[...d.getElementsByTagNameNS('*',t)].map(e=>[+e.getAttribute('lon'),+e.getAttribute('lat')]);if(p.length)return{pts:p,kind:t==='wpt'?'marcadores':'trilha'}}return{pts:[],kind:''}}
+function fromGeoJSON(txt){const j=JSON.parse(txt);const geoms=[];const walk=o=>{if(!o)return;if(o.type==='FeatureCollection')o.features.forEach(walk);else if(o.type==='Feature')walk(o.geometry);else if(o.type)geoms.push(o)};walk(j);
+ const p=geoms.find(g=>g.type==='Polygon')||geoms.find(g=>g.type==='MultiPolygon');if(p)return{pts:(p.type==='Polygon'?p.coordinates[0]:p.coordinates[0][0]).map(c=>[c[0],c[1]]),kind:'polígono'};
+ const l=geoms.find(g=>g.type==='LineString');if(l)return{pts:l.coordinates.map(c=>[c[0],c[1]]),kind:'linha'};return{pts:geoms.filter(g=>g.type==='Point').map(g=>[g.coordinates[0],g.coordinates[1]]),kind:'marcadores'}}
+async function readFile(f){try{const n=f.name.toLowerCase();let r;
+ if(n.endsWith('.kmz')){const Z=await lib(JSZIP,'JSZip');const z=await Z.loadAsync(f);const k=Object.keys(z.files).find(x=>x.toLowerCase().endsWith('.kml'));if(!k)throw new Error('KMZ sem arquivo KML');r=fromKML(await z.file(k).async('string'))}
+ else{const t=await f.text();r=n.endsWith('.gpx')?fromGPX(t):(n.endsWith('.kml')?fromKML(t):fromGeoJSON(t))}
+ if(r.pts.length<3){msg(`O arquivo “${esc(f.name)}” tem ${r.pts.length} ponto(s) utilizáveis. São necessários pelo menos 3.`,'err');return}
+ let gap=0;if(r.kind!=='polígono'&&r.kind!=='marcadores'){const pr=proj([r.pts[0],r.pts.at(-1)]);gap=Math.hypot(pr.xy[0][0]-pr.xy[1][0],pr.xy[0][1]-pr.xy[1][1])}
+ setPts(r.pts,`${f.name} (${r.kind})`,gap);msg(`Importado “${esc(f.name)}”: ${r.kind}, ${S.pts.length} vértices.${r.kind==='trilha'&&r.pts.length>500?' Trilha densa: considere simplificar no QGIS.':''}`,'ok')}
+ catch(err){msg(`Não foi possível ler “${esc(f.name)}”: ${esc(err.message)}`,'err')}}
+$('fileIn').onchange=e=>{if(e.target.files[0])readFile(e.target.files[0]);e.target.value=''};
+const dz=$('drop');['dragenter','dragover'].forEach(t=>dz.addEventListener(t,e=>{e.preventDefault();dz.classList.add('on')}));['dragleave','drop'].forEach(t=>dz.addEventListener(t,e=>{e.preventDefault();dz.classList.remove('on')}));dz.addEventListener('drop',e=>{const f=e.dataTransfer.files[0];if(f)readFile(f)});
+
+/* ---------- pré-visualização ---------- */
+function drawMap(){const svg=$('map'),W=800,H=500;const live=gps.id!==null&&gps.last?[gps.last.lon,gps.last.lat]:null;
+ let ext=S.pts.slice();if(live)ext.push(live);const bc=bm?[bm.ul,bm.ur,bm.ll,[bm.ur[0]+bm.ll[0]-bm.ul[0],bm.ur[1]+bm.ll[1]-bm.ul[1]]]:[];if(ext.length<2&&bm)ext=ext.concat(bc);
+ if(!ext.length){svg.innerHTML=`<text x="400" y="240" text-anchor="middle" fill="var(--muted)" font-size="16">O perímetro aparece aqui depois de importar, digitar ou caminhar com o GPS</text><text x="400" y="266" text-anchor="middle" fill="var(--muted)" font-size="13">Carregue um mapa de fundo para trabalhar sem internet</text>`;$('mapinfo').innerHTML='';$('polyLinks').innerHTML='';return}
+ const z=zoneOf(ext.reduce((a,p)=>a+p[0],0)/ext.length),P=p=>toUTM(p[0],p[1],z),xy=ext.map(P);let xs=xy.map(p=>p[0]),ys=xy.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+ const span=Math.max(x1-x0,y1-y0,200),cx=(x0+x1)/2,cy=(y0+y1)/2,hw=Math.max(x1-x0,span*.4)/2,hh2=Math.max(y1-y0,span*.4)/2;x0=cx-hw;x1=cx+hw;y0=cy-hh2;y1=cy+hh2;
+ const pad=50,k=Math.min((W-2*pad)/(x1-x0),(H-2*pad)/(y1-y0)),ox=(W-(x1-x0)*k)/2,oy=(H-(y1-y0)*k)/2;const T=q=>[ox+(q[0]-x0)*k,H-oy-(q[1]-y0)*k],TG=p=>T(P(p));
+ let out='';
+ if(bm){const a=TG(bm.ul),b=TG(bm.ur),c=TG(bm.ll);out+=`<image href="${bm.url}" width="${bm.w}" height="${bm.h}" preserveAspectRatio="none" transform="matrix(${(b[0]-a[0])/bm.w} ${(b[1]-a[1])/bm.w} ${(c[0]-a[0])/bm.h} ${(c[1]-a[1])/bm.h} ${a[0]} ${a[1]})"/>`}
+ else{for(let i=0;i<=8;i++)out+=`<line x1="${i*100}" y1="0" x2="${i*100}" y2="${H}" stroke="var(--line)" stroke-width=".5"/>`;for(let i=0;i<=5;i++)out+=`<line x1="0" y1="${i*100}" x2="${W}" y2="${i*100}" stroke="var(--line)" stroke-width=".5"/>`}
+ const sp=S.pts.map(TG),lbl=sp.length<=60;
+ if(sp.length>=3){const pxy=S.pts.map(P),sx=selfX(pxy);out+=`<polygon points="${sp.map(p=>p.join(',')).join(' ')}" fill="color-mix(in srgb,var(--warn) 22%,transparent)" stroke="var(--warn)" stroke-width="2.4" stroke-linejoin="round"/>`+(S.openGap>1?`<line x1="${sp.at(-1)[0]}" y1="${sp.at(-1)[1]}" x2="${sp[0][0]}" y2="${sp[0][1]}" stroke="var(--err)" stroke-width="2.4" stroke-dasharray="6 5"/>`:'')+sx.map(p=>{const q=T(p);return`<circle cx="${q[0]}" cy="${q[1]}" r="9" fill="none" stroke="var(--err)" stroke-width="2.5"/>`}).join('')}
+ else if(sp.length===2)out+=`<line x1="${sp[0][0]}" y1="${sp[0][1]}" x2="${sp[1][0]}" y2="${sp[1][1]}" stroke="var(--warn)" stroke-width="2.4" stroke-dasharray="4 4"/>`;
+ out+=sp.map((p,i)=>`<circle cx="${p[0]}" cy="${p[1]}" r="${lbl?4.5:2}" fill="${i===0?'var(--accent)':'var(--fg)'}" stroke="#1A120C" stroke-width="1"/>`+(lbl?`<text x="${p[0]+7}" y="${p[1]-7}" font-size="12" fill="var(--fg)" stroke="#1A120C" stroke-width="3" paint-order="stroke">V${i+1}</text>`:'')).join('');
+ if(live){const q=TG(live),r=Math.max(4,gps.last.acc*k);out+=`<circle cx="${q[0]}" cy="${q[1]}" r="${r}" fill="rgba(120,180,255,.18)" stroke="rgba(120,180,255,.7)"/><circle cx="${q[0]}" cy="${q[1]}" r="7" fill="#5EA8FF" stroke="#fff" stroke-width="2.5"/>`}
+ let bar=10**Math.floor(Math.log10((x1-x0)/3));if(bar*k<60)bar*=5;if(bar*k>220)bar/=2;
+ out+=`<g transform="translate(${W-46},38)"><path d="M0 -20 L8 6 L0 0 L-8 6Z" fill="var(--accent)" stroke="#1A120C"/><text y="22" text-anchor="middle" font-size="12" fill="var(--fg)" font-weight="700" stroke="#1A120C" stroke-width="3" paint-order="stroke">N</text></g><g transform="translate(24,${H-26})"><rect width="${bar*k}" height="6" fill="var(--fg)" stroke="#1A120C"/><text y="-6" font-size="12" fill="var(--fg)" stroke="#1A120C" stroke-width="3" paint-order="stroke">${bar>=1000?nf(bar/1000,bar%1000?1:0)+' km':nf(bar,0)+' m'}</text></g>`;
+ svg.innerHTML=out;
+ if(S.pts.length>=3){const pr=proj(S.pts),ap=areaPerim(pr.xy),pxs=pr.xy.map(p=>p[0]),pys=pr.xy.map(p=>p[1]),c=fromUTM(pxs.reduce((a,b)=>a+b)/pxs.length,pys.reduce((a,b)=>a+b)/pys.length,pr.z);
+  $('mapinfo').innerHTML=`<div><b>${nf(ap.a/1e4)} ha</b><span>área (UTM fuso ${pr.z}S)</span></div><div><b>${nf(ap.per/1000,3)} km</b><span>perímetro</span></div><div><b>${S.pts.length}</b><span>vértices</span></div><div><b>${nf(c[1],5)}, ${nf(c[0],5)}</b><span>centro aproximado</span></div><div><b style="font-size:.9rem">${esc(S.src)}</b><span>origem</span></div>`;
+  $('polyLinks').innerHTML=lnk(earthAt(c[1],c[0],Math.max(800,span*2.2)),'Ver o centro no Google Earth')+lnk(mapsAt(c[1],c[0]),'Google Maps satélite')}
+ else{$('mapinfo').innerHTML=`<div><b>${S.pts.length}</b><span>vértice(s) marcados</span></div>${live?`<div><b>±${nf(gps.last.acc,0)} m</b><span>precisão do GPS agora</span></div>`:''}${bm?`<div><b style="font-size:.9rem">${esc(bm.name)}</b><span>mapa de fundo</span></div>`:''}`;$('polyLinks').innerHTML=''}}
+
+/* ---------- GPS do aparelho ---------- */
+const gps={id:null,last:null,coll:null,timer:null,again:0};
+function gpsUI(){const s=$('gpsStat');if(gps.id===null){s.className='msg';s.textContent='GPS desligado.';return}if(!gps.last){s.className='msg';s.textContent='Procurando sinal… vá para céu aberto.';return}
+ const a=gps.last.acc;s.className='msg '+(a<=5?'ok':a>15?'err':'');s.innerHTML=`<span class="gpsread">±${nf(a,0)} m<small>${nf(gps.last.lat,6)}, ${nf(gps.last.lon,6)}${gps.coll?` · lendo ${gps.coll.length}/${$('gpsN').value}`:''}</small></span>${a>15?'Sinal fraco: espere melhorar antes de marcar.':''}`}
+function gpsStart(){if(!('geolocation' in navigator)){msg('Este aparelho ou navegador não oferece GPS.','err');return}
+ gps.id=navigator.geolocation.watchPosition(p=>{gps.last={lat:p.coords.latitude,lon:p.coords.longitude,acc:p.coords.accuracy};if(gps.coll){gps.coll.push(gps.last);if(gps.coll.length>=+$('gpsN').value)finishMark()}gpsUI();drawMap()},
+  e=>{const s=$('gpsStat');s.className='msg err';s.textContent=e.code===1?'Localização bloqueada. Libere a localização para este app nas configurações do navegador ou do celular.':'Sem sinal de GPS ainda. Vá para céu aberto e aguarde.'},{enableHighAccuracy:true,maximumAge:0,timeout:60000});
+ $('gpsOn').textContent='Desligar GPS';$('gpsMark').disabled=false;gpsUI()}
+function gpsStop(){if(gps.id!==null)navigator.geolocation.clearWatch(gps.id);gps.id=null;gps.coll=null;clearTimeout(gps.timer);$('gpsOn').textContent='Ligar GPS';$('gpsMark').disabled=true;$('gpsMark').textContent='Marcar vértice aqui';gpsUI();drawMap()}
+function finishMark(){clearTimeout(gps.timer);const c=gps.coll;gps.coll=null;$('gpsMark').disabled=false;$('gpsMark').textContent='Marcar vértice aqui';if(!c||!c.length)return;
+ let sw=0,la=0,lo=0,ac=0;c.forEach(r=>{const w=1/Math.max(1,r.acc)**2;sw+=w;la+=w*r.lat;lo+=w*r.lon;ac+=r.acc});
+ S.pts.push([+(lo/sw).toFixed(8),+(la/sw).toFixed(8)]);(S.gpsAcc=S.gpsAcc||[]).push(+(ac/c.length).toFixed(1));S.src='GPS do aparelho (caminhamento)';S.openGap=0;S.rawN=S.pts.length;
+ if(!S.f.metodo){S.f.metodo='celular';$('metodo').value='celular'}persist();renderTabs();drawMap();toast(`Vértice V${S.pts.length} marcado: ±${nf(ac/c.length,0)} m, ${c.length} leitura(s)`)}
+$('gpsOn').onclick=()=>gps.id!==null?gpsStop():gpsStart();
+$('gpsMark').onclick=()=>{if(!gps.last){toast('Aguarde o primeiro sinal do GPS');return}
+ if(S.pts.length&&!String(S.src).startsWith('GPS')){if(!gps.again){gps.again=1;toast('Já existe um perímetro de outra origem. Toque de novo para começar um novo pelo GPS');setTimeout(()=>gps.again=0,4000);return}S.pts=[];S.gpsAcc=[];gps.again=0}
+ gps.coll=[];$('gpsMark').disabled=true;$('gpsMark').textContent='Lendo… fique parado';gpsUI();gps.timer=setTimeout(finishMark,25000)};
+$('gpsUndo').onclick=()=>{if(!S.pts.length)return;S.pts.pop();S.gpsAcc?.pop();S.rawN=S.pts.length;persist();renderTabs();drawMap()};
+
+/* ---------- mapa de fundo offline (guardado no aparelho) ---------- */
+let bm=null;
+const idb=()=>new Promise((ok,no)=>{const r=indexedDB.open('precadastro',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+async function idbDo(mode,fn){const d=await idb();return new Promise((ok,no)=>{const t=d.transaction('kv',mode),st=t.objectStore('kv'),r=fn(st);t.oncomplete=()=>ok(r&&r.result);t.onerror=()=>no(t.error)})}
+for(let z=18;z<=25;z++)$('bmCrs').insertAdjacentHTML('beforeend',`<option value="${z}">UTM fuso ${z}S (SIRGAS 2000)</option>`);
+function bmSet(rec){if(bm?.url)URL.revokeObjectURL(bm.url);bm=rec?Object.assign({},rec,{url:URL.createObjectURL(rec.blob)}):null;$('bmDel').hidden=!bm;
+ $('bmStat').innerHTML=bm?`<p class="msg ok">Mapa de fundo guardado no aparelho: <b>${esc(bm.name)}</b> (${nf(rec.blob.size/1048576,1)} MB). Funciona sem internet.</p>`:'';drawMap()}
+function imgSize(blob){return new Promise((ok,no)=>{const u=URL.createObjectURL(blob),im=new Image();im.onload=()=>{ok([im.naturalWidth,im.naturalHeight]);URL.revokeObjectURL(u)};im.onerror=()=>no(new Error('imagem ilegível (use JPG ou PNG; GeoTIFF não é aceito)'));im.src=u})}
+async function bmLoad(files){try{let rec;const kmz=files.find(f=>/\.kmz$/i.test(f.name));
+ if(kmz){const Z=await lib(JSZIP,'JSZip'),zip=await Z.loadAsync(kmz),kn=Object.keys(zip.files).find(x=>/\.kml$/i.test(x));if(!kn)throw new Error('KMZ sem KML');
+  const d=new DOMParser().parseFromString(await zip.file(kn).async('string'),'text/xml'),go=d.getElementsByTagNameNS('*','GroundOverlay')[0];if(!go)throw new Error('o KMZ não tem sobreposição de imagem');
+  const href=go.getElementsByTagNameNS('*','href')[0]?.textContent.trim(),f=href&&(zip.file(href)||zip.file(decodeURIComponent(href)));if(!f)throw new Error('imagem da sobreposição não encontrada no KMZ');
+  const blob=new Blob([await f.async('uint8array')],{type:/png$/i.test(href)?'image/png':'image/jpeg'}),[w,hh]=await imgSize(blob);
+  const q=go.getElementsByTagNameNS('*','LatLonQuad')[0];let ul,ur,ll;
+  if(q){const c=kmlCoords(q.getElementsByTagNameNS('*','coordinates')[0].textContent);ll=c[0];ur=c[2];ul=c[3]}
+  else{const b=go.getElementsByTagNameNS('*','LatLonBox')[0];if(!b)throw new Error('sobreposição sem coordenadas');const g=n=>+(b.getElementsByTagNameNS('*',n)[0]?.textContent||0);
+   const N=g('north'),S_=g('south'),E=g('east'),Wt=g('west'),rot=g('rotation')*R,cx=(E+Wt)/2,cy=(N+S_)/2,cl=Math.cos(cy*R);
+   const rt=([x,y])=>{const dx=(x-cx)*cl,dy=y-cy;return[cx+(dx*Math.cos(rot)-dy*Math.sin(rot))/cl,cy+dx*Math.sin(rot)+dy*Math.cos(rot)]};ul=rt([Wt,N]);ur=rt([E,N]);ll=rt([Wt,S_])}
+  rec={blob,name:kmz.name,w,h:hh,ul,ur,ll}}
+ else{const im=files.find(f=>/\.(jpe?g|png)$/i.test(f.name)),wf=files.find(f=>/\.(jgw|pgw|jpgw|pngw|wld)$/i.test(f.name));
+  if(!im||!wf)throw new Error('selecione juntos a imagem (.jpg/.png) e o arquivo de georreferência (.jgw/.pgw/.wld)');
+  const v=(await wf.text()).trim().split(/\s+/).map(Number);if(v.length<6||v.some(x=>!Number.isFinite(x)))throw new Error('world file inválido');
+  const[Aa,D,B,E,C,Fv]=v,[w,hh]=await imgSize(im),x0=C-Aa/2-B/2,y0=Fv-D/2-E/2,crs=$('bmCrs').value;
+  const g=(x,y)=>crs==='geo'?[x,y]:fromUTM(x,y,+crs);const ul=g(x0,y0),ur=g(x0+Aa*w,y0+D*w),ll=g(x0+B*hh,y0+E*hh);
+  if([ul,ur,ll].some(p=>!(Math.abs(p[1])<=90&&Math.abs(p[0])<=180)))throw new Error('coordenadas fora do esperado: confira o sistema de coordenadas escolhido');
+  rec={blob:im,name:im.name,w,h:hh,ul,ur,ll}}
+ if(rec.blob.size>40*1048576)toast('Imagem grande: pode ficar lenta no celular');
+ await idbDo('readwrite',st=>st.put(rec,'basemap'));bmSet(rec);go('territorio')}
+ catch(err){$('bmStat').innerHTML=`<p class="msg err">Não foi possível usar o mapa de fundo: ${esc(err.message)}.</p>`}}
+$('bmIn').onchange=e=>{const fs=[...e.target.files];if(fs.length)bmLoad(fs);e.target.value=''};
+$('bmDel').onclick=async()=>{try{await idbDo('readwrite',st=>st.delete('basemap'))}catch(e){}bmSet(null)};
+(async()=>{try{const r=await idbDo('readonly',st=>st.get('basemap'));if(r&&r.blob)bmSet(r)}catch(e){}})();
+
+/* ---------- mapa falado ---------- */
+let img=null,mfMode='cp',pending=null;const cv=$('mfCanvas'),ctx=cv.getContext('2d');
+$('photoIn').onchange=e=>{const f=e.target.files[0];if(!f)return;const u=URL.createObjectURL(f);const im=new Image();im.onload=()=>{img=im;cv.width=im.naturalWidth;cv.height=im.naturalHeight;cv.hidden=false;$('photoBtn').hidden=true;drawCanvas()};im.src=u;e.target.value=''};
+function setMf(m){mfMode=m;$('modeCp').setAttribute('aria-pressed',m==='cp');$('modePer').setAttribute('aria-pressed',m==='per')}
+$('modeCp').onclick=()=>setMf('cp');$('modePer').onclick=()=>setMf('per');
+cv.addEventListener('click',e=>{const r=cv.getBoundingClientRect(),px=(e.clientX-r.left)*cv.width/r.width,py=(e.clientY-r.top)*cv.height/r.height;
+ if(mfMode==='cp'){pending={px,py};$('pend').hidden=false;$('pendN').textContent='C'+(S.cps.length+1);$('pendCoord').value='';$('pendCoord').focus()}else{S.per.push([px,py]);persist()}drawCanvas()});
+$('pendOk').onclick=()=>{const g=parseGeo($('pendCoord').value);if(!g){toast('Coordenada não reconhecida. Ex.: -20.6612, -42.5231');return}S.cps.push({px:pending.px,py:pending.py,lon:g[0],lat:g[1]});pending=null;$('pend').hidden=true;persist();drawCanvas()};
+$('pendNo').onclick=()=>{pending=null;$('pend').hidden=true;drawCanvas()};
+$('pendCoord').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('pendOk').click()}});
+$('mfUndo').onclick=()=>{if(mfMode==='per'?S.per.pop():S.cps.pop())persist();drawCanvas()};
+$('mfClear').onclick=()=>{S.cps=[];S.per=[];persist();drawCanvas()};
+$('cpList').onclick=e=>{const b=e.target.closest('[data-del]');if(b){S.cps.splice(+b.dataset.del,1);persist();drawCanvas()}};
+function solve3(M,v){const d=m=>m[0][0]*(m[1][1]*m[2][2]-m[1][2]*m[2][1])-m[0][1]*(m[1][0]*m[2][2]-m[1][2]*m[2][0])+m[0][2]*(m[1][0]*m[2][1]-m[1][1]*m[2][0]);
+ const D=d(M);if(Math.abs(D)<1e-9)return null;return[0,1,2].map(c=>d(M.map((r,i)=>r.map((x,j)=>j===c?v[i]:x)))/D)}
+function affine(){if(S.cps.length<3)return null;const z=zoneOf(S.cps[0].lon);const P=S.cps.map(c=>({px:c.px,py:c.py,u:toUTM(c.lon,c.lat,z)}));
+ const M=[[0,0,0],[0,0,0],[0,0,0]],bx=[0,0,0],by=[0,0,0];P.forEach(p=>{const r=[1,p.px,p.py];for(let i=0;i<3;i++){for(let j=0;j<3;j++)M[i][j]+=r[i]*r[j];bx[i]+=r[i]*p.u[0];by[i]+=r[i]*p.u[1]}});
+ const a=solve3(M,bx),b=solve3(M,by);if(!a||!b)return{err:'Os pontos de controle estão alinhados ou muito próximos. Espalhe-os pelo desenho.'};
+ const f=(px,py)=>[a[0]+a[1]*px+a[2]*py,b[0]+b[1]*px+b[2]*py];const res=P.map(p=>{const q=f(p.px,p.py);return Math.hypot(q[0]-p.u[0],q[1]-p.u[1])});
+ return{z,f,res,rms:Math.sqrt(res.reduce((s,r)=>s+r*r,0)/res.length),geo:(px,py)=>{const q=f(px,py);return fromUTM(q[0],q[1],z)}}}
+function drawCanvas(){$('cpList').innerHTML=S.cps.map((c,i)=>`<li><span><b>C${i+1}</b> ${nf(c.lat,5)}, ${nf(c.lon,5)}</span><button type="button" data-del="${i}" aria-label="Remover C${i+1}">×</button></li>`).join('')||'<li style="color:var(--muted)">Nenhum ainda</li>';
+ $('perInfo').textContent=`Perímetro: ${S.per.length} vértice(s) marcados no desenho.`;
+ const af=affine();$('mfRes').innerHTML=!af?`<p class="msg">Marque pelo menos 3 pontos de controle (${S.cps.length}/3).</p>`:af.err?`<p class="msg err">${af.err}</p>`:
+  `<p class="msg ${af.rms>50?'err':af.rms>15?'':'ok'}"><span class="tec">Ajuste afim: erro médio quadrático de ${nf(af.rms,1)} m nos ${S.cps.length} pontos de controle${S.cps.length===3?' (com 3 pontos o ajuste é exato; use 4 ou mais para medir o erro)':''}.</span><span class="cid">O desenho foi encaixado no mapa com erro médio de ${nf(af.rms,0)} m.</span>${af.rms>50?' Revise as coordenadas ou a posição dos pontos.':''}</p>`;
+ if(!img||cv.hidden)return;ctx.drawImage(img,0,0);const s=Math.max(cv.width,cv.height)/900;
+ if(S.per.length){ctx.beginPath();S.per.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));if(S.per.length>2)ctx.closePath();ctx.fillStyle='rgba(217,148,86,.25)';ctx.fill();ctx.strokeStyle='#D99456';ctx.lineWidth=3*s;ctx.stroke();
+  S.per.forEach(p=>{ctx.beginPath();ctx.arc(p[0],p[1],5*s,0,7);ctx.fillStyle='#D99456';ctx.fill()})}
+ ctx.font=`700 ${15*s}px Inter,sans-serif`;S.cps.forEach((c,i)=>{ctx.fillStyle='#E0A458';ctx.strokeStyle='#1E140B';ctx.lineWidth=2*s;ctx.fillRect(c.px-7*s,c.py-7*s,14*s,14*s);ctx.strokeRect(c.px-7*s,c.py-7*s,14*s,14*s);ctx.fillStyle='#1E140B';ctx.fillRect(c.px+9*s,c.py-22*s,30*s,18*s);ctx.fillStyle='#E0A458';ctx.fillText('C'+(i+1),c.px+11*s,c.py-8*s)});
+ if(pending){ctx.strokeStyle='#E0A458';ctx.lineWidth=3*s;ctx.beginPath();ctx.arc(pending.px,pending.py,12*s,0,7);ctx.stroke()}}
+$('mfUse').onclick=()=>{const af=affine();if(!af||af.err){toast('Faltam pontos de controle válidos');return}if(S.per.length<3){toast('Marque pelo menos 3 vértices do perímetro');return}
+ setPts(S.per.map(p=>af.geo(p[0],p[1])),'mapa falado georreferenciado');if(!S.f.metodo){S.f.metodo='mapafalado';$('metodo').value='mapafalado'}persist();go('territorio');msg('Perímetro do mapa falado aplicado. Confira no Google Earth antes de exportar.','ok')};
+$('mfKmz').onclick=async()=>{const af=affine();if(!img){toast('Carregue a foto do croqui');return}if(!af||af.err){toast('Faltam pontos de controle válidos');return}
+ try{const Z=await lib(JSZIP,'JSZip');const w=img.naturalWidth,h=img.naturalHeight,sc=Math.min(1,2400/Math.max(w,h));const c=document.createElement('canvas');c.width=Math.round(w*sc);c.height=Math.round(h*sc);c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+  const jpg=await new Promise(r=>c.toBlob(r,'image/jpeg',.85));const q=[[0,h],[w,h],[w,0],[0,0]].map(p=>af.geo(p[0],p[1]));
+  const nome=S.f.nome||'Comunidade';const per=S.per.length>2?S.per.map(p=>af.geo(p[0],p[1])):[];
+  const kml=`<?xml version="1.0" encoding="UTF-8"?>\n<kml xmlns="http://www.opengis.net/kml/2.2" xmlns:gx="http://www.google.com/kml/ext/2.2"><Document><name>${esc(nome)} — mapa falado</name>
+<Style id="per"><LineStyle><color>ff5694d9</color><width>3</width></LineStyle><PolyStyle><fill>0</fill></PolyStyle></Style><Style id="cp"><IconStyle><color>ff58a4e0</color></IconStyle></Style>
+<GroundOverlay><name>Croqui da comunidade (ajuste afim, EMQ ${nf(af.rms,1)} m)</name><color>b3ffffff</color><Icon><href>croqui.jpg</href></Icon><gx:LatLonQuad><coordinates>${q.map(p=>p[0].toFixed(7)+','+p[1].toFixed(7)).join(' ')}</coordinates></gx:LatLonQuad></GroundOverlay>
+<Folder><name>Pontos de controle</name>${S.cps.map((p,i)=>`<Placemark><name>C${i+1}</name><styleUrl>#cp</styleUrl><Point><coordinates>${p.lon},${p.lat}</coordinates></Point></Placemark>`).join('')}</Folder>
+${per.length?`<Placemark><name>Perímetro desenhado</name><styleUrl>#per</styleUrl><Polygon><outerBoundaryIs><LinearRing><coordinates>${[...per,per[0]].map(p=>p[0].toFixed(7)+','+p[1].toFixed(7)).join(' ')}</coordinates></LinearRing></outerBoundaryIs></Polygon></Placemark>`:''}
+</Document></kml>`;
+  const zip=new Z();zip.file('mapa_falado.kml',kml);zip.file('croqui.jpg',jpg);zip.file('LEIA-ME.txt','Extraia esta pasta e abra mapa_falado.kml no Google Earth Pro (Arquivo > Abrir).\nO croqui aparece sobre a imagem de satélite, com transparência. Ajuste a transparência nas propriedades da sobreposição.\nManter croqui.jpg na mesma pasta do arquivo .kml.');
+  await save(slug()+'_mapa_falado_google_earth.zip',await zip.generateAsync({type:'blob'}),null)}catch(e){toast('Não foi possível gerar o pacote: '+e.message)}};
+
+/* ---------- checagem ---------- */
+function checks(){const L=[];const add=(s,t)=>L.push({s,t});const f=S.f;
+ if(S.pts.length<3){add('err','Ainda não há perímetro com pelo menos 3 vértices.');}
+ else{const{z,xy}=proj(S.pts),ap=areaPerim(xy),ha=ap.a/1e4,n=xy.length;
+  add(n>=4?'ok':'warn',`${n} vértices distintos${n<4?': um triângulo raramente representa bem um território':''}.`);
+  if(S.rawN>n)add('warn',`${S.rawN-n} vértice(s) repetido(s) em sequência foram removidos.`);
+  if(S.openGap>1)add(S.openGap>200?'err':'warn',`A linha importada não fechava: faltavam ${nf(S.openGap,0)} m entre o último e o primeiro ponto. O app fechou ligando os dois (tracejado vermelho no mapa). Confirme se o limite real segue essa ligação.`);else add('ok','Polígono fechado.');
+  const sx=selfX(xy);add(sx.length?'err':'ok',sx.length?`O limite cruza a si mesmo em ${sx.length>50?'mais de 50':sx.length} ponto(s) (círculos vermelhos no mapa). Geralmente é vértice fora de ordem.`:'Sem autointerseção.');
+  const bad=S.pts.filter(p=>p[1]<-34||p[1]>5.5||p[0]<-74.5||p[0]>-28.5).length;add(bad?'err':'ok',bad?`${bad} vértice(s) fora do território brasileiro. Confira se latitude e longitude não estão trocadas ou sem o sinal negativo.`:'Todos os vértices dentro do Brasil.');
+  const zs=new Set(S.pts.map(p=>zoneOf(p[0])));if(zs.size>1)add('warn',`O território cruza fusos UTM (${[...zs].join(', ')}). Área calculada no fuso ${z}, com pequena distorção.`);
+  let short=0,sharp=0;for(let i=0;i<n;i++){const a=xy[(i-1+n)%n],b=xy[i],c=xy[(i+1)%n];if(Math.hypot(c[0]-b[0],c[1]-b[1])<1)short++;const v1=[a[0]-b[0],a[1]-b[1]],v2=[c[0]-b[0],c[1]-b[1]],ang=Math.acos(Math.max(-1,Math.min(1,(v1[0]*v2[0]+v1[1]*v2[1])/(Math.hypot(...v1)*Math.hypot(...v2)||1))))/R;if(ang<5)sharp++}
+  add(short?'warn':'ok',short?`${short} segmento(s) com menos de 1 m: pode ser ponto duplicado ou ruído do GPS.`:'Nenhum segmento menor que 1 m.');
+  add(sharp?'warn':'ok',sharp?`${sharp} vértice(s) com ângulo menor que 5° (“espeto”). Costuma ser erro de clique ou de digitação.`:'Sem ângulos muito agudos.');
+  add(ha<0.5||ha>1e6?'warn':'ok',ha<0.5?`Área muito pequena (${nf(ha)} ha). Confira a unidade das coordenadas.`:ha>1e6?`Área muito grande (${nf(ha,0)} ha). Confira se há vértice fora do lugar.`:`Área de ${nf(ha)} ha e perímetro de ${nf(ap.per/1000,3)} km.`);
+  if(n>2000)add('warn',`Muitos vértices (${n}). Simplifique antes de enviar a sistemas on-line.`)}
+ const miss=[['nome','nome da comunidade'],['segmento','povo ou segmento'],['municipio','município'],['uf','UF']].filter(([k])=>!f[k]).map(x=>x[1]);
+ add(miss.length?'err':'ok',miss.length?`Ficha incompleta: falta ${miss.join(', ')}.`:'Ficha com identificação mínima completa.');
+ add(f.consentimento?'ok':'err',f.consentimento?`Consentimento da comunidade registrado${f.data_assembleia?' em '+f.data_assembleia.split('-').reverse().join('/'):''}.`:'Consentimento da comunidade não registrado. Sem ele, não envie nem divulgue o mapa.');
+ if(!S.usos.length)add('warn','Nenhum uso do território marcado.');
+ const pv=precVerdict();if(pv)add(pv.s,pv.t);else add('warn','Informe o método de coleta e a finalidade na etapa Precisão.');
+ return L}
+function renderChecks(){const L=checks(),c={ok:0,warn:0,err:0};L.forEach(x=>c[x.s]++);
+ $('score').innerHTML=`<div><b style="color:var(--accent)">${c.ok}</b><span>conferidos</span></div><div><b style="color:var(--warn)">${c.warn}</b><span>atenção</span></div><div><b style="color:var(--err)">${c.err}</b><span>para corrigir</span></div>`;
+ $('checks').innerHTML=L.map(x=>`<li class="${x.s}"><span class="ic">${x.s==='ok'?'✓':x.s==='warn'?'!':'×'}</span><span>${esc(x.t)}</span></li>`).join('')}
+
+/* ---------- precisão ---------- */
+function precVerdict(){const m=MET.find(x=>x[0]===S.f.metodo),fi=FIN.findIndex(x=>x[0]===S.f.finalidade);if(!m||fi<0)return null;const s=m[3+fi];
+ const T={ok:`${m[1]} é adequado para ${FIN[fi][1].toLowerCase()}.`,warn:`${m[1]} serve com ressalvas para ${FIN[fi][1].toLowerCase()}: registre o método e confirme os pontos principais com equipamento melhor.`,err:`${m[1]} não serve para ${FIN[fi][1].toLowerCase()}. A certificação exige levantamento por profissional habilitado, com ART e equipamento geodésico.`};return{s,t:T[s]}}
+function renderPrec(){$('ptab').tBodies[0].innerHTML=MET.map(m=>`<tr class="${m[0]===S.f.metodo?'sel':''}"><td><b>${m[1]}</b></td><td>${m[2]}</td>${[3,4,5].map(i=>`<td><span class="tag ${m[i]}">${TAGTXT[m[i]]}</span></td>`).join('')}</tr>`).join('');
+ const v=precVerdict();$('verdict').innerHTML=v?`<h3><span class="tag ${v.s}">${TAGTXT[v.s]}</span></h3><p style="margin:0">${esc(v.t)}</p>`:'<p style="margin:0;color:var(--muted)">Escolha o método e a finalidade para ver se o mapa atende.</p>'}
+
+/* ---------- exportação ---------- */
+const slug=()=>(S.f.nome||'comunidade').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\w]+/g,'_').replace(/^_|_$/g,'').toLowerCase()||'comunidade';
+function props(){const f=S.f,o={nome_comunidade:f.nome||'',segmento:f.segmento==='Outro'?(f.segmento_outro||'Outro'):(f.segmento||''),municipio:f.municipio||'',uf:f.uf||'',familias:f.familias?+f.familias:null,associacao:f.associacao||'',referencia:f.referencia||'',autodefinicao:f.autodef||'',usos:S.usos.join('; '),conflitos:S.conf.join('; '),conflitos_desc:f.conflitos_desc||'',demandas:f.demandas||'',consentimento:!!f.consentimento,data_assembleia:f.data_assembleia||'',participantes:f.participantes?+f.participantes:null,metodo_coleta:(MET.find(m=>m[0]===f.metodo)||[])[1]||'',finalidade:(FIN.find(m=>m[0]===f.finalidade)||[])[1]||'',origem_geometria:S.src,data_precadastro:today(),sistema_referencia:'SIRGAS 2000 (EPSG:4674)'};
+ if(S.gpsAcc&&S.gpsAcc.length&&String(S.src).startsWith('GPS'))o.precisao_media_gps_m=+(S.gpsAcc.reduce((a,b)=>a+b,0)/S.gpsAcc.length).toFixed(1);if(S.pts.length>2){const{z,xy}=proj(S.pts),ap=areaPerim(xy);o.area_ha=+(ap.a/1e4).toFixed(4);o.perimetro_m=+ap.per.toFixed(2);o.fuso_utm_calculo=z+'S'}return o}
+function ring(){const p=S.pts.map(x=>[x[0],x[1]]);const{xy}=proj(S.pts);if(areaPerim(xy).signed<0)p.reverse();return[...p,p[0]]}
+function geojson(){return JSON.stringify({type:'FeatureCollection',name:'precadastro_territorial',crs:{type:'name',properties:{name:'urn:ogc:def:crs:EPSG::4674'}},features:[{type:'Feature',properties:props(),geometry:S.pts.length>2?{type:'Polygon',coordinates:[ring()]}:null}]},null,2)}
+function kml(){const p=props();return`<?xml version="1.0" encoding="UTF-8"?>\n<kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>${esc(p.nome_comunidade||'Pré-cadastro territorial')}</name>
+<Style id="terr"><LineStyle><color>ff5694d9</color><width>3</width></LineStyle><PolyStyle><color>405694d9</color></PolyStyle></Style>
+<Placemark><name>${esc(p.nome_comunidade||'Território')}</name><description>${esc('Pré-cadastro territorial autodeclarado. Não é título nem reconhecimento oficial.')}</description><styleUrl>#terr</styleUrl>
+<ExtendedData>${Object.entries(p).map(([k,v])=>`<Data name="${k}"><value>${esc(v??'')}</value></Data>`).join('')}</ExtendedData>
+<Polygon><tessellate>1</tessellate><outerBoundaryIs><LinearRing><coordinates>${ring().map(c=>c[0].toFixed(8)+','+c[1].toFixed(8)+',0').join(' ')}</coordinates></LinearRing></outerBoundaryIs></Polygon></Placemark></Document></kml>`}
+function ficha(){const p=props();const L=[['Comunidade',p.nome_comunidade],['Povo/segmento',p.segmento],['Município/UF',[p.municipio,p.uf].filter(Boolean).join('/')],['Famílias (aprox.)',p.familias],['Associação',p.associacao],['Referência',p.referencia],['Autodefinição',p.autodefinicao],['Usos do território',p.usos],['Conflitos',p.conflitos],['Descrição dos conflitos',p.conflitos_desc],['Demandas',p.demandas],['Consentimento',p.consentimento?`Sim${p.data_assembleia?', reunião em '+p.data_assembleia.split('-').reverse().join('/'):''}${p.participantes?', '+p.participantes+' participantes':''}`:'Não registrado'],['Área',p.area_ha!=null?nf(p.area_ha)+' ha':''],['Perímetro',p.perimetro_m!=null?nf(p.perimetro_m/1000,3)+' km':''],['Origem do perímetro',p.origem_geometria],['Método de coleta',p.metodo_coleta],['Finalidade',p.finalidade],['Data do pré-cadastro',p.data_precadastro.split('-').reverse().join('/')]];
+ return'FICHA DE PRÉ-CADASTRO TERRITORIAL — RECONHECIMENTO INICIAL\n'+'='.repeat(58)+'\n'+L.filter(x=>x[1]!==''&&x[1]!=null).map(([k,v])=>`${k}: ${v}`).join('\n')+'\n\nRegistro autodeclarado pela comunidade. Não constitui título, reconhecimento de domínio ou posse, nem substitui os procedimentos do INCRA, FUNAI, órgão estadual ou cartório.\nCoordenadas em SIRGAS 2000. Perímetro disponível em arquivo KML/GeoJSON anexo.'}
+function termo(){const f=S.f;return`ATA DE REUNIÃO E TERMO DE ANUÊNCIA PARA MAPEAMENTO DO TERRITÓRIO
+
+Comunidade: ${f.nome||'______________________________'}
+Povo/segmento: ${(f.segmento==='Outro'?f.segmento_outro:f.segmento)||'____________________'}
+Município/UF: ${f.municipio||'____________________'}/${f.uf||'__'}
+Data: ${f.data_assembleia?f.data_assembleia.split('-').reverse().join('/'):'___/___/______'}    Local: ______________________________
+
+Reunidos em assembleia, os membros da comunidade acima, após receberem explicação sobre o objetivo, a forma e o uso do mapeamento do território, decidiram de forma livre, prévia e informada:
+
+1. Autorizar o mapeamento participativo do território tradicional da comunidade.
+2. Indicar como responsáveis pelo acompanhamento: ______________________________________________.
+3. Definir que os seguintes lugares NÃO serão divulgados (sítios sagrados ou sensíveis): ______________________________________________.
+4. Autorizar / não autorizar (riscar o que não se aplica) o envio do mapa e da ficha a: ( ) Associação  ( ) Ministério Público Federal  ( ) Plataforma de Territórios Tradicionais  ( ) Órgão público: ______________.
+5. Que a comunidade pode rever esta decisão a qualquer momento.
+
+O mapeamento não substitui nem limita o direito da comunidade ao território, e não é título de propriedade.
+
+Participantes (nome e assinatura):
+1. _____________________________________    2. _____________________________________
+3. _____________________________________    4. _____________________________________
+5. _____________________________________    6. _____________________________________
+(continue em folha anexa, numerada)
+
+Total de participantes: ${f.participantes||'_____'}`}
+async function xlsform(){const X=await lib(XLSXJS,'XLSX');
+ const survey=[['type','name','label','hint','required','relevant'],
+ ['text','nome_comunidade','Nome da comunidade','','yes',''],['select_one segmento','segmento','Povo ou segmento','','yes',''],['text','segmento_outro','Qual?','','',"${segmento}='outro'"],
+ ['text','municipio','Município','','yes',''],['select_one uf','uf','UF','','yes',''],['integer','familias','Número aproximado de famílias','','',''],['text','associacao','Associação ou organização','','',''],['text','referencia','Pessoa de referência','Nome ou apelido. Não use CPF.','',''],
+ ['select_one autodef','autodefinicao','Autodefinição / reconhecimento','','',''],['acknowledge','consentimento','A comunidade reunida autorizou este mapeamento','Consulta livre, prévia e informada','yes',''],['date','data_assembleia','Data da reunião','','',''],['integer','participantes','Número de participantes','','',''],
+ ['select_multiple usos','usos','Usos do território','','',''],['select_multiple conflitos','conflitos','Conflitos e pressões','','',''],['text','conflitos_desc','Descreva os conflitos','','',''],['text','demandas','Demandas da comunidade','','',''],
+ ['select_one metodo','metodo_coleta','Como os pontos foram coletados','','yes',''],['geoshape','perimetro','Perímetro do território','Caminhe pelo limite e registre os vértices na ordem.','',''],
+ ['begin_repeat','lugares','Lugares importantes','','',''],['text','lugar_nome','Nome do lugar','','yes',''],['select_one tipo_lugar','lugar_tipo','Tipo de lugar','','',''],['geopoint','lugar_ponto','Localização','','',''],['select_one sigilo','lugar_sigilo','Pode ser divulgado?','Lugares sagrados ou sensíveis devem ficar restritos.','yes',''],['end_repeat','','','','',''],
+ ['text','observacoes','Observações','','','']];
+ const ch=[['list_name','name','label']];const add=(l,arr)=>arr.forEach((v,i)=>ch.push([l,typeof v==='string'?v.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\w]+/g,'_').toLowerCase().replace(/^_|_$/g,'')||'op'+i:v[0],typeof v==='string'?v:v[1]]));
+ add('segmento',SEG.slice(0,-1));ch.push(['segmento','outro','Outro']);add('uf',UF.map(u=>[u.toLowerCase(),u]));add('autodef',['Já se autodefine, sem certidão','Certidão emitida','Processo aberto em órgão público','Ainda em discussão']);
+ add('usos',USOS);add('conflitos',CONF);add('metodo',MET.map(m=>[m[0],m[1]]));add('tipo_lugar',['Moradia','Roça','Fonte ou nascente','Lugar sagrado','Cemitério','Escola','Igreja ou terreiro','Ponto de conflito','Marco de divisa','Outro']);add('sigilo',[['publico','Sim, pode divulgar'],['restrito','Não, só a comunidade']]);
+ const wb=X.utils.book_new();X.utils.book_append_sheet(wb,X.utils.aoa_to_sheet(survey),'survey');X.utils.book_append_sheet(wb,X.utils.aoa_to_sheet(ch),'choices');
+ X.utils.book_append_sheet(wb,X.utils.aoa_to_sheet([['form_title','form_id','version','default_language'],['Pré-cadastro territorial — reconhecimento inicial','precadastro_territorial',today().replace(/-/g,''),'Portuguese (pt)']]),'settings');
+ return new Uint8Array(X.write(wb,{type:'array',bookType:'xlsx'}))}
+let dl;const dlP=(async()=>{try{dl=await window.claude?.use?.('downloads')}catch(e){}})();
+async function save(name,data,mime){try{if(dl){await dl.save({filename:name,data});toast('Arquivo salvo');return}}catch(e){if(e&&e.code==='declined'){toast('Download cancelado');return}}
+ try{const b=data instanceof Blob?data:new Blob([data],{type:mime||'application/octet-stream'});const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000)}catch(e){}
+ toast('Arquivo gerado. Se não aparecer em Downloads, use “Copiar”')}
+async function copy(t){const o=$('out');o.value=t;try{await navigator.clipboard.writeText(t);o.hidden=true;toast('Copiado')}catch(e){o.hidden=false;o.focus();o.select();toast('Selecione o texto abaixo e copie')}}
+document.querySelector('.exgrid').addEventListener('click',async e=>{const b=e.target.closest('[data-ex],[data-cp]');if(!b)return;const k=b.dataset.ex||b.dataset.cp,isCp=!!b.dataset.cp;
+ if((k==='kml'||k==='geojson')&&S.pts.length<3){toast('Defina o perímetro antes (etapa Território)');go('territorio');return}
+ try{if(k==='kml'){if(isCp)return copy(kml());const Z=await lib(JSZIP,'JSZip');const z=new Z();z.file(slug()+'.kml',kml());return save(slug()+'_google_earth.zip',await z.generateAsync({type:'blob'}))}
+  if(k==='geojson')return isCp?copy(geojson()):save(slug()+'.json',geojson(),'application/json');
+  if(k==='ficha')return isCp?copy(ficha()):save(slug()+'_ficha.txt',ficha(),'text/plain');
+  if(k==='termo')return isCp?copy(termo()):save(slug()+'_termo_anuencia.txt',termo(),'text/plain');
+  if(k==='xlsform'){b.disabled=true;b.textContent='Gerando…';const d=await xlsform();await save('formulario_precadastro_kobo_odk.xlsx',d);b.disabled=false;b.textContent='Baixar (.xlsx)'}}
+ catch(err){toast('Não foi possível gerar: '+err.message);b.disabled=false}});
+function renderSummary(){const p=props(),L=checks(),err=L.filter(x=>x.s==='err').length;
+ $('summary').innerHTML=`<dl><dt>Comunidade</dt><dd>${esc(p.nome_comunidade||'—')}</dd><dt>Segmento</dt><dd>${esc(p.segmento||'—')}</dd><dt>Local</dt><dd>${esc([p.municipio,p.uf].filter(Boolean).join('/')||'—')}</dd><dt>Perímetro</dt><dd>${p.area_ha!=null?nf(p.area_ha)+' ha · '+S.pts.length+' vértices':'não definido'}</dd><dt>Checagem</dt><dd style="color:${err?'var(--err)':'var(--accent)'}">${err?err+' item(ns) para corrigir antes de enviar':'sem erros impeditivos'}</dd></dl>`}
+$('resetAll').onclick=()=>{const b=$('resetAll');if(b.dataset.sure){try{localStorage.removeItem(KEY)}catch(e){}S={f:{},usos:[],conf:[],pts:[],src:'',openGap:0,cps:[],per:[],tab:'comunidade',cid:S.cid,coordMode:'geo',zone:23};img=null;$('mfCanvas').hidden=true;$('photoBtn').hidden=false;fillForm();drawMap();drawCanvas();go('comunidade');b.textContent='Apagar tudo deste aparelho';delete b.dataset.sure;toast('Dados apagados')}else{b.dataset.sure=1;b.textContent='Toque de novo para confirmar';setTimeout(()=>{delete b.dataset.sure;b.textContent='Apagar tudo deste aparelho'},4000)}};
+
+/* ---------- offline e instalação ---------- */
+function net(){const p=$('netPill');const on=navigator.onLine;p.className='pill '+(on?'on':'off');p.textContent=on?(navigator.serviceWorker?.controller?'Pronto para usar sem internet':'Online'):'Sem internet: o app continua funcionando'}
+addEventListener('online',net);addEventListener('offline',net);
+let deferred=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('installBtn').hidden=false});
+$('installBtn').onclick=async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice.catch(()=>{});deferred=null;$('installBtn').hidden=true};
+addEventListener('appinstalled',()=>{$('installBtn').hidden=true;toast('App instalado. Ele abre sem internet.')});
+if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(net).catch(()=>{});navigator.serviceWorker.addEventListener('controllerchange',net)}
+try{navigator.storage?.persist?.()}catch(e){}
+net();
+
+/* ---------- início ---------- */
+function start(d){if(d&&Object.keys(d).length)S=Object.assign(S,d);fillForm();setMode(!!S.cid);$('coordMode').value=S.coordMode;$('utmZone').value=S.zone;$('utmZone').hidden=S.coordMode!=='utm';renderPrec();drawMap();drawCanvas();go(S.tab||'comunidade')}
+hot?.ready?hot.ready(start):start({});
+}
+</script>
+</body>
+</html>
