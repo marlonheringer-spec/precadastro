@@ -184,7 +184,7 @@ details.howto li{margin-bottom:6px}
     <div class="way">
       <h3>2. Localizar no Google Earth</h3>
       <p>Digite o município, a comunidade ou uma coordenada e abra o lugar na imagem de satélite.</p>
-      <label class="f"><input type="text" id="busca" placeholder="Ex.: Araponga MG ou -20.66, -42.52"></label>
+      <label class="f"><input type="text" id="busca" placeholder="Ex.: Ipatinga MG ou -19.47, -42.54"></label>
       <div class="earth" id="buscaLinks"></div>
     </div>
     <div class="way">
@@ -199,7 +199,7 @@ details.howto li{margin-bottom:6px}
         <select id="coordMode" style="width:auto"><option value="geo">Lat / Long</option><option value="utm">UTM (E N)</option></select>
         <select id="utmZone" style="width:auto" hidden></select>
       </div>
-      <textarea class="mono" id="coordTxt" placeholder="-20.6612, -42.5231&#10;20°39'45.1&quot;S 42°31'20.3&quot;O&#10;-20,6650; -42,5170"></textarea>
+      <textarea class="mono" id="coordTxt" placeholder="-19.4612, -42.5231&#10;19°27'45.1&quot;S 42°31'20.3&quot;O&#10;-19,4650; -42,5170"></textarea>
       <div class="row" style="margin-top:8px"><button class="btn sm pri" type="button" id="coordBtn">Usar estas coordenadas</button><button class="btn sm" type="button" id="exBtn">Ver exemplo</button></div>
     </div>
   </div>
@@ -273,7 +273,7 @@ details.howto li{margin-bottom:6px}
         <button type="button" id="modePer" aria-pressed="false">Perímetro</button>
       </div>
       <div class="pend" id="pend" hidden>
-        <label class="f">Coordenada do ponto <span id="pendN"></span><span class="h">Lat, long ou formato do Google Earth</span><input type="text" id="pendCoord" placeholder="-20.6612, -42.5231"></label>
+        <label class="f">Coordenada do ponto <span id="pendN"></span><span class="h">Lat, long ou formato do Google Earth</span><input type="text" id="pendCoord" placeholder="-19.4612, -42.5231"></label>
         <button class="btn sm" type="button" id="pendGps" style="margin-top:8px">Usar minha posição (GPS)</button>
         <div class="row" style="margin-top:8px"><button class="btn sm pri" type="button" id="pendOk">Salvar ponto</button><button class="btn sm" type="button" id="pendNo">Cancelar</button></div>
       </div>
@@ -511,7 +511,7 @@ $('coordBtn').onclick=()=>{const lines=$('coordTxt').value.split(/\n/).filter(l=
  if(pts.length<3){msg(`Foram lidos ${pts.length} vértices válidos. São necessários pelo menos 3.${bad.length?' Linhas não lidas: '+bad.join(', ')+'.':''}`,'err');return}
  setPts(pts,'coordenadas digitadas');msg(`${pts.length} vértices lidos.${bad.length?' Linhas ignoradas: '+bad.join(', ')+'.':''}`,bad.length?'':'ok')};
 $('exBtn').onclick=()=>{$('coordMode').value='geo';S.coordMode='geo';$('utmZone').hidden=true;
- $('coordTxt').value='-20.6602, -42.5268\n-20.6571, -42.5179\n20°39\'41.2"S 42°30\'38.9"O\n-20,6690; -42,5098\n-20.6735, -42.5163\n-20.6718, -42.5262\n-20.6655, -42.5301';
+ $('coordTxt').value='-19.4602, -42.5268\n-19.4571, -42.5179\n19°27\'41.2"S 42°30\'38.9"O\n-19,4690; -42,5098\n-19.4735, -42.5163\n-19.4718, -42.5262\n-19.4655, -42.5301';
  $('coordBtn').click();toast('Exemplo fictício carregado: substitua pelos pontos da comunidade')};
 async function lib(src,glob){if(window[glob])return window[glob];await new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)});return window[glob]}
 const JSZIP='https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js',XLSXJS='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
@@ -622,7 +622,7 @@ function setMf(m){mfMode=m;$('modeCp').setAttribute('aria-pressed',m==='cp');$('
 $('modeCp').onclick=()=>{setMf('cp');drawCanvas()};$('modePer').onclick=()=>{setMf('per');drawCanvas()};
 cv.addEventListener('click',e=>{const r=cv.getBoundingClientRect(),px=(e.clientX-r.left)*cv.width/r.width,py=(e.clientY-r.top)*cv.height/r.height;
  if(mfMode==='cp'){pending={px,py};$('pend').hidden=false;$('pendN').textContent='C'+(S.cps.length+1);$('pendCoord').value='';setTimeout(()=>$('pend').scrollIntoView({behavior:'smooth',block:'center'}),60)}else{S.per.push([px,py]);persist()}drawCanvas()});
-$('pendOk').onclick=()=>{const g=parseGeo($('pendCoord').value);if(!g){toast('Coordenada não reconhecida. Ex.: -20.6612, -42.5231');return}S.cps.push({px:pending.px,py:pending.py,lon:g[0],lat:g[1]});pending=null;$('pend').hidden=true;persist();drawCanvas();toast(`Ponto C${S.cps.length} salvo`+(S.cps.length<3?`. Faltam ${3-S.cps.length}`:''));$('cw').scrollIntoView({behavior:'smooth',block:'center'})};
+$('pendOk').onclick=()=>{const g=parseGeo($('pendCoord').value);if(!g){toast('Coordenada não reconhecida. Ex.: -19.4612, -42.5231');return}S.cps.push({px:pending.px,py:pending.py,lon:g[0],lat:g[1]});pending=null;$('pend').hidden=true;persist();drawCanvas();toast(`Ponto C${S.cps.length} salvo`+(S.cps.length<3?`. Faltam ${3-S.cps.length}`:''));$('cw').scrollIntoView({behavior:'smooth',block:'center'})};
 $('pendNo').onclick=()=>{pending=null;$('pend').hidden=true;drawCanvas()};
 $('pendCoord').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('pendOk').click()}});
 $('mfUndo').onclick=()=>{if(mfMode==='per'?S.per.pop():S.cps.pop())persist();drawCanvas()};
