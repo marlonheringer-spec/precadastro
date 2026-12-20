@@ -1,2 +1,2 @@
 # precadastro
-Pré-cadastro territorial de comunidades tradicionais: app offline de mapeamento participativo
+Pre-cadastro territorial de comunidades tradicionais: app offline de mapeamento participativo
