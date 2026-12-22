@@ -12,8 +12,9 @@ self.addEventListener('install', e => {
     Promise.all(EXTERNOS.map(u => fetch(u).then(r => r.ok && c.put(u, r)).catch(() => {}))))));
   self.skipWaiting();
 });
+// O endereço github.io é dividido com outros apps (ex.: Bússola): apaga só caches do Pré-cadastro.
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== VERSAO).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('precadastro-') && k !== VERSAO).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
 self.addEventListener('fetch', e => {
   const req = e.request;
