@@ -1,4 +1,6 @@
-# Pré-cadastro Territorial
+# Rumo da Terra
+
+**Pré-cadastro territorial de comunidades tradicionais.**
 
 App para o **reconhecimento inicial de territórios de povos e comunidades tradicionais**, feito pela própria comunidade. Funciona **sem internet** depois de aberto uma vez.
 
